@@ -33,8 +33,8 @@ Zaprojektowanie i wygenerowanie w 100% samonośnej, łatwej w druku 3D struktury
 
 ### Git
 - Branch: `master`
-- Last commit: `cc2f218 Initialize TPMS lattice infill workspace layout` (`HANDOFF.md` zacommitowany bezpośrednio po nim)
-- Remote: brak GitHuba (zapytano użytkownika, oczekiwanie na decyzję)
+- Last commit: `a335599 Add initial handoff briefing for next agent` (kolejny commit dopisuje URL zdalnego repo)
+- Remote: pushed `https://github.com/ZwinnySerwis/tpms-lattice-infill`
 
 ### Paste prompt
 > Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: doprecyzowania kryterium ścian wertykalnych i celu mechanicznego, wyboru stosu CAD/Python oraz analizy tpms_Woven.step i tpms_X.step.
