@@ -1,0 +1,20 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Duże pliki wyjściowe (odkomentuj, jeśli nie chcesz ich śledzić w repo)
+# output/*.stl
+# output/*.3mf
