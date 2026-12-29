@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TPMS &amp; Lattice — Podgląd 3D (offline)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #3fb950;
+    --red: #f85149;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --gold: #d29922;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  aside {
+    width: 340px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .subtitle { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .model-btn {
+    width: 100%;
+    text-align: left;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .model-btn:hover { border-color: #58a6ff; }
+  .model-btn.active { border-color: var(--green); background: #132219; }
+  .model-btn .title { font-size: 13px; font-weight: 600; display: block; }
+  .model-btn .tag { font-size: 11px; color: var(--muted); }
+  .desc-box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #c9d1d9;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .stat {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+  }
+  .stat .k { font-size: 10.5px; color: var(--muted); display: block; }
+  .stat .v { font-size: 14px; font-weight: 700; }
+  .bar-row { margin-top: 4px; }
+  .bar-track {
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    background: #21262d;
+    border: 1px solid var(--border);
+  }
+  .seg-red { background: var(--red); }
+  .seg-green { background: var(--green); }
+  .seg-blue { background: var(--blue); }
+  .legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+  }
+  .legend .lr::before { background: var(--red); }
+  .legend .lg::before { background: var(--green); }
+  .legend .lb::before { background: var(--blue); }
+  .btn-row { display: flex; gap: 6px; }
+  .ctrl-btn {
+    flex: 1;
+    background: #21262d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .ctrl-btn.active { background: #1f6feb; border-color: #388bfd; }
+  .slider-wrap label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--green);
+  }
+  main {
+    flex: 1;
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #1c2430 0%, #0d1117 75%);
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 11.5px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .hud b { color: var(--text); }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>TPMS &amp; Lattice — Podgląd 3D</h1>
+    <div class="subtitle">100% offline WebGL · bez zewnętrznych bibliotek</div>
+  </div>
+
+  <div>
+    <div class="section-label">Prototypy</div>
+    <div id="model-list"></div>
+  </div>
+
+  <div class="desc-box" id="model-desc"></div>
+
+  <div>
+    <div class="section-label">Tryb wyświetlania</div>
+    <div class="btn-row">
+      <button class="ctrl-btn active" id="mode-angle">Mapa kątów</button>
+      <button class="ctrl-btn" id="mode-shade">Cieniowanie 3D</button>
+    </div>
+  </div>
+
+  <div class="slider-wrap">
+    <label><span>Cięcie warstwowe Z (slicer)</span><b id="zcut-val">100%</b></label>
+    <input type="range" id="zcut" min="5" max="100" value="100" step="1" />
+  </div>
+
+  <div class="btn-row">
+    <button class="ctrl-btn" id="btn-reset">Reset widoku</button>
+    <button class="ctrl-btn" id="btn-spin">Auto-obrót: WYŁ</button>
+  </div>
+
+  <div>
+    <div class="section-label">Parametry zmierzone (wewnątrz bryły)</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="bar-row">
+      <div class="bar-track" id="angle-bar"></div>
+      <div class="legend">
+        <span class="lr">&lt;45° (zwis)</span>
+        <span class="lg">45–75° (ok)</span>
+        <span class="lb">75–90° (pion)</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <canvas id="gl"></canvas>
+  <div class="hud">
+    <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>PPM / Shift+LPM</b> przesuwanie &nbsp;·&nbsp; suwak <b>Z</b> tnie jak slicer
+  </div>
+</main>
+
+<script src="viewer_data.js"></script>
+<script>
+(() => {
+  const models = window.LATTICE_MODELS || [];
+  const canvas = document.getElementById("gl");
+  const gl = canvas.getContext("webgl", { antialias: true });
+  if (!gl) {
+    alert("Brak wsparcia WebGL w tej przeglądarce.");
+    return;
+  }
+
+  const vsSrc = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    uniform mat4 uMVP;
+    uniform mat3 uNrmMat;
+    varying vec3 vNrm;
+    varying vec3 vWorldPos;
+    void main() {
+      vWorldPos = aPos;
+      vNrm = aNrm;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+
+  const fsSrc = `
+    precision mediump float;
+    varying vec3 vNrm;
+    varying vec3 vWorldPos;
+    uniform float uZCut;
+    uniform int uMode;
+    uniform mat3 uViewRot;
+    void main() {
+      if (vWorldPos.z > uZCut) discard;
+      vec3 n = normalize(vNrm);
+      if (!gl_FrontFacing) n = -n;
+      float beta = degrees(acos(clamp(abs(n.z), 0.0, 1.0)));
+
+      vec3 nv = normalize(uViewRot * n);
+      vec3 light1 = normalize(vec3(0.45, 0.55, 0.70));
+      vec3 light2 = normalize(vec3(-0.6, -0.3, 0.4));
+      float diff = 0.25 + 0.62 * max(dot(nv, light1), 0.0) + 0.25 * max(dot(nv, light2), 0.0);
+
+      vec3 base;
+      if (uMode == 0) {
+        if (beta < 45.0) {
+          base = vec3(0.95, 0.28, 0.26);
+        } else if (beta < 75.0) {
+          base = vec3(0.22, 0.80, 0.40);
+        } else {
+          base = vec3(0.28, 0.58, 0.96);
+        }
+        if (!gl_FrontFacing) base *= 0.65;
+      } else {
+        base = gl_FrontFacing ? vec3(0.55, 0.72, 0.82) : vec3(0.85, 0.55, 0.28);
+      }
+
+      // Highlight layer cut rim slightly
+      float rim = smoothstep(uZCut - 0.035, uZCut, vWorldPos.z);
+      vec3 col = mix(base * diff, vec3(1.0, 0.92, 0.45), rim * 0.65);
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(s));
+    }
+    return s;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const aPos = gl.getAttribLocation(prog, "aPos");
+  const aNrm = gl.getAttribLocation(prog, "aNrm");
+  const uMVP = gl.getUniformLocation(prog, "uMVP");
+  const uViewRot = gl.getUniformLocation(prog, "uViewRot");
+  const uZCut = gl.getUniformLocation(prog, "uZCut");
+  const uMode = gl.getUniformLocation(prog, "uMode");
+
+  const posBuf = gl.createBuffer();
+  const nrmBuf = gl.createBuffer();
+
+  gl.enable(gl.DEPTH_TEST);
+
+  function decodeB64(b64, TypedArr) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TypedArr(bytes.buffer);
+  }
+
+  let currentModel = null;
+  let vertCount = 0;
+  let colorMode = 0;
+  let zCutFrac = 1.0;
+
+  let yaw = -0.7;
+  let pitch = 0.42;
+  let dist = 3.1;
+  let panX = 0.0, panY = 0.0;
+  let autoSpin = false;
+
+  function loadModel(idx) {
+    currentModel = models[idx];
+    const m = currentModel.mesh;
+    const p16 = decodeB64(m.pos_b64, Int16Array);
+    const n8 = decodeB64(m.nrm_b64, Int8Array);
+    const pf = new Float32Array(p16.length);
+    for (let i = 0; i < p16.length; i++) pf[i] = p16[i] / 30000.0;
+    const nf = new Float32Array(n8.length);
+    for (let i = 0; i < n8.length; i++) nf[i] = n8[i] / 127.0;
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, pf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, nf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aNrm);
+    gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+
+    vertCount = m.tri_count * 3;
+    updateSidebar(idx);
+  }
+
+  function updateSidebar(idx) {
+    document.querySelectorAll(".model-btn").forEach((el, i) => {
+      el.classList.toggle("active", i === idx);
+    });
+    const mod = models[idx];
+    const st = mod.stats;
+    document.getElementById("model-desc").textContent = mod.desc;
+    const lt45 = +(st.bin_0_30_pct + st.bin_30_45_pct).toFixed(1);
+    const mid = +(st.bin_45_60_pct + st.bin_60_75_pct).toFixed(1);
+    const hi = +st.bin_75_90_pct.toFixed(1);
+
+    document.getElementById("stats-grid").innerHTML = `
+      <div class="stat"><span class="k">Gęstość względna</span><span class="v">${st.relative_density_pct}%</span></div>
+      <div class="stat"><span class="k">Wymiary [mm]</span><span class="v" style="font-size:12px">${st.dims_mm.join("×")}</span></div>
+      <div class="stat"><span class="k">Zwis dół &lt;45°</span><span class="v" style="color:${st.down_lt45_of_down_pct < 5 ? '#3fb950' : (st.down_lt45_of_down_pct < 15 ? '#d29922' : '#f85149')}">${st.down_lt45_of_down_pct}%</span></div>
+      <div class="stat"><span class="k">Ściany 85–90°</span><span class="v" style="color:${st.bin_85_90_pct < 5 ? '#3fb950' : '#58a6ff'}">${st.bin_85_90_pct}%</span></div>
+      <div class="stat"><span class="k">Pasmo 45–75°</span><span class="v" style="color:#3fb950">${mid}%</span></div>
+      <div class="stat"><span class="k">Kąt p5 / p50 (dół)</span><span class="v" style="font-size:12.5px">${st.down_p5_deg}° / ${st.down_p50_deg}°</span></div>
+    `;
+    document.getElementById("angle-bar").innerHTML = `
+      <div class="seg-red" style="width:${lt45}%" title="<45°: ${lt45}%"></div>
+      <div class="seg-green" style="width:${mid}%" title="45–75°: ${mid}%"></div>
+      <div class="seg-blue" style="width:${hi}%" title="75–90°: ${hi}%"></div>
+    `;
+    updateCutLabel();
+  }
+
+  function updateCutLabel() {
+    if (!currentModel) return;
+    const m = currentModel.mesh;
+    const zReal = m.real_z_min + zCutFrac * (m.real_z_max - m.real_z_min);
+    document.getElementById("zcut-val").textContent = `${Math.round(zCutFrac * 100)}% (${zReal.toFixed(1)} mm)`;
+  }
+
+  function mat4Perspective(fov, aspect, near, far) {
+    const f = 1.0 / Math.tan(fov / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, (2 * far * near) * nf, 0
+    ]);
+  }
+
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c * 4 + r] =
+          a[r] * b[c * 4] +
+          a[4 + r] * b[c * 4 + 1] +
+          a[8 + r] * b[c * 4 + 2] +
+          a[12 + r] * b[c * 4 + 3];
+      }
+    }
+    return o;
+  }
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(canvas.clientWidth * dpr);
+    const h = Math.floor(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.055, 0.070, 0.095, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    if (autoSpin) yaw += 0.008;
+
+    if (currentModel && vertCount > 0) {
+      const P = mat4Perspective(Math.PI / 4.2, w / Math.max(h, 1), 0.1, 30.0);
+      // Z-up camera transform: rotate around Z by yaw, then tilt X by (pitch - pi/2)
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const tx = pitch - Math.PI / 2;
+      const cx = Math.cos(tx), sx = Math.sin(tx);
+
+      // Rx(tx) * Rz(yaw)
+      const r00 = cy,      r01 = -sy,     r02 = 0;
+      const r10 = cx * sy, r11 = cx * cy, r12 = -sx;
+      const r20 = sx * sy, r21 = sx * cy, r22 = cx;
+
+      const MV = new Float32Array([
+        r00, r10, r20, 0,
+        r01, r11, r21, 0,
+        r02, r12, r22, 0,
+        panX, panY, -dist, 1
+      ]);
+      const MVP = mat4Mul(P, MV);
+      const rot3 = new Float32Array([r00, r10, r20, r01, r11, r21, r02, r12, r22]);
+
+      const m = currentModel.mesh;
+      const cutZ = m.z_min + zCutFrac * (m.z_max - m.z_min) + 0.001;
+
+      gl.uniformMatrix4fv(uMVP, false, MVP);
+      gl.uniformMatrix3fv(uViewRot, false, rot3);
+      gl.uniform1f(uZCut, cutZ);
+      gl.uniform1i(uMode, colorMode);
+
+      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+    }
+    requestAnimationFrame(render);
+  }
+
+  // Build model buttons
+  const list = document.getElementById("model-list");
+  models.forEach((m, i) => {
+    const btn = document.createElement("button");
+    btn.className = "model-btn";
+    btn.innerHTML = `<span class="title">${m.label}</span><span class="tag">${m.tag}</span>`;
+    btn.onclick = () => loadModel(i);
+    list.appendChild(btn);
+  });
+
+  // Mouse interaction
+  let dragging = false, panMode = false, lx = 0, ly = 0;
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("mousedown", e => {
+    dragging = true;
+    panMode = (e.button === 2 || e.shiftKey);
+    lx = e.clientX; ly = e.clientY;
+  });
+  window.addEventListener("mouseup", () => dragging = false);
+  window.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (panMode) {
+      panX += dx * 0.004 * dist;
+      panY -= dy * 0.004 * dist;
+    } else {
+      yaw += dx * 0.009;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.009));
+    }
+  });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    dist = Math.max(1.2, Math.min(8.0, dist * (e.deltaY > 0 ? 1.1 : 0.9)));
+  }, { passive: false });
+
+  document.getElementById("mode-angle").onclick = () => {
+    colorMode = 0;
+    document.getElementById("mode-angle").classList.add("active");
+    document.getElementById("mode-shade").classList.remove("active");
+  };
+  document.getElementById("mode-shade").onclick = () => {
+    colorMode = 1;
+    document.getElementById("mode-shade").classList.add("active");
+    document.getElementById("mode-angle").classList.remove("active");
+  };
+  document.getElementById("zcut").oninput = e => {
+    zCutFrac = e.target.value / 100.0;
+    updateCutLabel();
+  };
+  document.getElementById("btn-reset").onclick = () => {
+    yaw = -0.7; pitch = 0.42; dist = 3.1; panX = 0; panY = 0;
+    zCutFrac = 1.0; document.getElementById("zcut").value = 100; updateCutLabel();
+  };
+  document.getElementById("btn-spin").onclick = e => {
+    autoSpin = !autoSpin;
+    e.target.textContent = `Auto-obrót: ${autoSpin ? "WŁ" : "WYŁ"}`;
+  };
+
+  if (models.length > 0) loadModel(0);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+[
+  {
+    "name": "01_sheet_tiled_helicoid",
+    "dims_mm": [
+      60.0,
+      60.0,
+      45.0
+    ],
+    "triangles": 632938,
+    "watertight": false,
+    "components": 1,
+    "volume_mm3": 48018.8,
+    "relative_density_pct": 29.64,
+    "interior_area_mm2": 65967.3,
+    "bin_0_30_pct": 2.49,
+    "bin_30_45_pct": 5.12,
+    "bin_45_60_pct": 74.91,
+    "bin_60_75_pct": 12.46,
+    "bin_75_90_pct": 5.02,
+    "bin_85_90_pct": 1.69,
+    "down_lt45_of_down_pct": 7.05,
+    "down_lt45_of_all_pct": 3.53,
+    "down_p5_deg": 40.1,
+    "down_p50_deg": 52.5,
+    "stl_path": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\01_sheet_tiled_helicoid.stl",
+    "gen_s": 6.22,
+    "preview_png": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\01_preview.png"
+  },
+  {
+    "name": "02_sheet_miura_accordion",
+    "dims_mm": [
+      60.0,
+      60.0,
+      45.0
+    ],
+    "triangles": 440806,
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 32258.6,
+    "relative_density_pct": 19.91,
+    "interior_area_mm2": 38964.1,
+    "bin_0_30_pct": 4.77,
+    "bin_30_45_pct": 6.42,
+    "bin_45_60_pct": 76.53,
+    "bin_60_75_pct": 7.72,
+    "bin_75_90_pct": 4.55,
+    "bin_85_90_pct": 2.4,
+    "down_lt45_of_down_pct": 11.49,
+    "down_lt45_of_all_pct": 5.66,
+    "down_p5_deg": 29.8,
+    "down_p50_deg": 50.6,
+    "stl_path": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\02_sheet_miura_accordion.stl",
+    "gen_s": 6.61,
+    "preview_png": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\02_preview.png"
+  },
+  {
+    "name": "03_sheet_gothic_tpms",
+    "dims_mm": [
+      60.0,
+      60.0,
+      45.0
+    ],
+    "triangles": 354932,
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 27185.7,
+    "relative_density_pct": 16.78,
+    "interior_area_mm2": 37401.9,
+    "bin_0_30_pct": 2.42,
+    "bin_30_45_pct": 4.98,
+    "bin_45_60_pct": 12.38,
+    "bin_60_75_pct": 40.53,
+    "bin_75_90_pct": 39.7,
+    "bin_85_90_pct": 13.63,
+    "down_lt45_of_down_pct": 8.14,
+    "down_lt45_of_all_pct": 3.92,
+    "down_p5_deg": 37.7,
+    "down_p50_deg": 70.9,
+    "stl_path": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\03_sheet_gothic_tpms.stl",
+    "gen_s": 3.57,
+    "preview_png": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\03_preview.png"
+  }
+]

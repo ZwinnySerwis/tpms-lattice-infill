@@ -15,6 +15,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Duże pliki wyjściowe (odkomentuj, jeśli nie chcesz ich śledzić w repo)
-# output/*.stl
-# output/*.3mf
+# Duże eksporty odtwarzalne ze skryptów w src/ (zostają lokalnie na dysku)
+output/**/*.stl
+output/**/*.step
+output/**/*.3mf

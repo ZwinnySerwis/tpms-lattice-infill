@@ -1,0 +1,25 @@
+{
+  "name": "04_lattice_chiral_x_diamond",
+  "dims_mm": [
+    88.0,
+    88.0,
+    76.0
+  ],
+  "triangles": 2180724,
+  "watertight": false,
+  "components": 19285,
+  "volume_mm3": 26847.5,
+  "relative_density_pct": 4.56,
+  "interior_area_mm2": 39124.6,
+  "d_eff_strut_4V_A_mm": 2.74,
+  "bin_0_30_pct": 1.62,
+  "bin_30_45_pct": 2.06,
+  "bin_45_60_pct": 58.11,
+  "bin_60_75_pct": 31.76,
+  "bin_75_90_pct": 6.44,
+  "bin_85_90_pct": 2.15,
+  "down_lt45_of_down_pct": 4.07,
+  "down_lt45_of_all_pct": 2.02,
+  "down_p5_deg": 47.1,
+  "down_p50_deg": 55.5
+}
