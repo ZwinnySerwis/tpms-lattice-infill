@@ -27,23 +27,23 @@
     overflow: hidden;
   }
   aside {
-    width: 340px;
+    width: 345px;
     background: var(--panel);
     border-right: 1px solid var(--border);
-    padding: 16px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     overflow-y: auto;
   }
   h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
-  .subtitle { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .subtitle { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
   .section-label {
-    font-size: 11px;
+    font-size: 10.5px;
     text-transform: uppercase;
     letter-spacing: 0.7px;
     color: var(--muted);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .model-btn {
     width: 100%;
@@ -52,37 +52,37 @@
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 8px;
-    padding: 9px 11px;
-    margin-bottom: 6px;
+    padding: 8px 10px;
+    margin-bottom: 5px;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
   }
   .model-btn:hover { border-color: #58a6ff; }
   .model-btn.active { border-color: var(--green); background: #132219; }
-  .model-btn .title { font-size: 13px; font-weight: 600; display: block; }
-  .model-btn .tag { font-size: 11px; color: var(--muted); }
+  .model-btn .title { font-size: 12.5px; font-weight: 600; display: block; }
+  .model-btn .tag { font-size: 10.5px; color: var(--muted); }
   .desc-box {
     background: #0d1117;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12px;
+    padding: 9px 11px;
+    font-size: 11.5px;
     line-height: 1.45;
     color: #c9d1d9;
   }
   .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 7px;
+    gap: 6px;
   }
   .stat {
     background: #0d1117;
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 7px 9px;
+    padding: 6px 8px;
   }
-  .stat .k { font-size: 10.5px; color: var(--muted); display: block; }
-  .stat .v { font-size: 14px; font-weight: 700; }
+  .stat .k { font-size: 10px; color: var(--muted); display: block; }
+  .stat .v { font-size: 13.5px; font-weight: 700; }
   .bar-row { margin-top: 4px; }
   .bar-track {
     height: 10px;
@@ -98,7 +98,7 @@
   .legend {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     margin-top: 4px;
   }
@@ -119,16 +119,18 @@
     background: #21262d;
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 7px 8px;
+    padding: 6.5px 8px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 11.5px;
     cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
   }
+  .ctrl-btn:hover { border-color: #8b949e; }
   .ctrl-btn.active { background: #1f6feb; border-color: #388bfd; }
   .slider-wrap label {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 11.5px;
     margin-bottom: 4px;
   }
   input[type="range"] {
@@ -140,8 +142,8 @@
     position: relative;
     background: radial-gradient(circle at 50% 45%, #1c2430 0%, #0d1117 75%);
   }
-  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
-  canvas:active { cursor: grabbing; }
+  #gl { width: 100%; height: 100%; display: block; cursor: grab; }
+  #gl:active { cursor: grabbing; }
   .hud {
     position: absolute;
     bottom: 14px;
@@ -155,13 +157,41 @@
     pointer-events: none;
   }
   .hud b { color: var(--text); }
+  #viewcube-wrap {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    user-select: none;
+  }
+  #viewcube {
+    width: 144px;
+    height: 144px;
+    cursor: pointer;
+    border-radius: 10px;
+    background: rgba(13, 17, 23, 0.55);
+    border: 1px solid rgba(48, 54, 61, 0.85);
+  }
+  #viewcube-label {
+    font-size: 10.5px;
+    color: #c9d1d9;
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 7px;
+    min-height: 20px;
+    letter-spacing: 0.3px;
+  }
 </style>
 </head>
 <body>
 <aside>
   <div>
     <h1>TPMS &amp; Lattice — Podgląd 3D</h1>
-    <div class="subtitle">100% offline WebGL · bez zewnętrznych bibliotek</div>
+    <div class="subtitle">100% offline WebGL · ViewCube + rzut ortogonalny</div>
   </div>
 
   <div>
@@ -176,6 +206,14 @@
     <div class="btn-row">
       <button class="ctrl-btn active" id="mode-angle">Mapa kątów</button>
       <button class="ctrl-btn" id="mode-shade">Cieniowanie 3D</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Rzut kamery</div>
+    <div class="btn-row">
+      <button class="ctrl-btn active" id="proj-persp">Perspektywa</button>
+      <button class="ctrl-btn" id="proj-ortho">Ortogonalny</button>
     </div>
   </div>
 
@@ -205,8 +243,12 @@
 
 <main>
   <canvas id="gl"></canvas>
+  <div id="viewcube-wrap">
+    <canvas id="viewcube" width="288" height="288"></canvas>
+    <div id="viewcube-label">Kliknij ścianę / krawędź / róg</div>
+  </div>
   <div class="hud">
-    <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>PPM / Shift+LPM</b> przesuwanie &nbsp;·&nbsp; suwak <b>Z</b> tnie jak slicer
+    <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>PPM / Shift+LPM</b> przesuwanie &nbsp;·&nbsp; <b>ViewCube</b> szybkie widoki
   </div>
 </main>
 
@@ -225,7 +267,6 @@
     attribute vec3 aPos;
     attribute vec3 aNrm;
     uniform mat4 uMVP;
-    uniform mat3 uNrmMat;
     varying vec3 vNrm;
     varying vec3 vWorldPos;
     void main() {
@@ -251,7 +292,7 @@
       vec3 nv = normalize(uViewRot * n);
       vec3 light1 = normalize(vec3(0.45, 0.55, 0.70));
       vec3 light2 = normalize(vec3(-0.6, -0.3, 0.4));
-      float diff = 0.25 + 0.62 * max(dot(nv, light1), 0.0) + 0.25 * max(dot(nv, light2), 0.0);
+      float diff = 0.28 + 0.60 * max(dot(nv, light1), 0.0) + 0.24 * max(dot(nv, light2), 0.0);
 
       vec3 base;
       if (uMode == 0) {
@@ -267,7 +308,6 @@
         base = gl_FrontFacing ? vec3(0.55, 0.72, 0.82) : vec3(0.85, 0.55, 0.28);
       }
 
-      // Highlight layer cut rim slightly
       float rim = smoothstep(uZCut - 0.035, uZCut, vWorldPos.z);
       vec3 col = mix(base * diff, vec3(1.0, 0.92, 0.45), rim * 0.65);
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -278,9 +318,7 @@
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(s));
-    }
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
     return s;
   }
 
@@ -299,7 +337,6 @@
 
   const posBuf = gl.createBuffer();
   const nrmBuf = gl.createBuffer();
-
   gl.enable(gl.DEPTH_TEST);
 
   function decodeB64(b64, TypedArr) {
@@ -312,13 +349,37 @@
   let currentModel = null;
   let vertCount = 0;
   let colorMode = 0;
+  let isOrtho = false;
   let zCutFrac = 1.0;
 
-  let yaw = -0.7;
+  let yaw = -0.68;
   let pitch = 0.42;
   let dist = 3.1;
   let panX = 0.0, panY = 0.0;
   let autoSpin = false;
+
+  // Smooth camera animation state
+  let anim = null;
+  function snapCameraTo(dirVec) {
+    const len = Math.hypot(dirVec[0], dirVec[1], dirVec[2]);
+    const vx = dirVec[0] / len, vy = dirVec[1] / len, vz = dirVec[2] / len;
+    const tPitch = Math.max(-1.55, Math.min(1.55, Math.asin(Math.max(-1, Math.min(1, vz)))));
+    let tYaw = yaw;
+    if (Math.hypot(vx, vy) > 0.01) {
+      tYaw = Math.atan2(-vx, -vy);
+    }
+    // Shortest angular delta for yaw
+    let dy = tYaw - yaw;
+    while (dy > Math.PI) dy -= 2 * Math.PI;
+    while (dy < -Math.PI) dy += 2 * Math.PI;
+    autoSpin = false;
+    document.getElementById("btn-spin").textContent = "Auto-obrót: WYŁ";
+    anim = {
+      startYaw: yaw, endYaw: yaw + dy,
+      startPitch: pitch, endPitch: tPitch,
+      t0: performance.now(), dur: 280
+    };
+  }
 
   function loadModel(idx) {
     currentModel = models[idx];
@@ -354,14 +415,15 @@
     const lt45 = +(st.bin_0_30_pct + st.bin_30_45_pct).toFixed(1);
     const mid = +(st.bin_45_60_pct + st.bin_60_75_pct).toFixed(1);
     const hi = +st.bin_75_90_pct.toFixed(1);
+    const wtText = st.watertight ? "TAK (1 bryła)" : `NIE (${st.components} elem.)`;
 
     document.getElementById("stats-grid").innerHTML = `
       <div class="stat"><span class="k">Gęstość względna</span><span class="v">${st.relative_density_pct}%</span></div>
-      <div class="stat"><span class="k">Wymiary [mm]</span><span class="v" style="font-size:12px">${st.dims_mm.join("×")}</span></div>
-      <div class="stat"><span class="k">Zwis dół &lt;45°</span><span class="v" style="color:${st.down_lt45_of_down_pct < 5 ? '#3fb950' : (st.down_lt45_of_down_pct < 15 ? '#d29922' : '#f85149')}">${st.down_lt45_of_down_pct}%</span></div>
+      <div class="stat"><span class="k">Wymiary [mm]</span><span class="v" style="font-size:11.5px">${st.dims_mm.join("×")}</span></div>
+      <div class="stat"><span class="k">Zwis dół &lt;45°</span><span class="v" style="color:${st.down_lt45_of_down_pct < 5 ? '#3fb950' : (st.down_lt45_of_down_pct < 12 ? '#d29922' : '#f85149')}">${st.down_lt45_of_down_pct}%</span></div>
       <div class="stat"><span class="k">Ściany 85–90°</span><span class="v" style="color:${st.bin_85_90_pct < 5 ? '#3fb950' : '#58a6ff'}">${st.bin_85_90_pct}%</span></div>
       <div class="stat"><span class="k">Pasmo 45–75°</span><span class="v" style="color:#3fb950">${mid}%</span></div>
-      <div class="stat"><span class="k">Kąt p5 / p50 (dół)</span><span class="v" style="font-size:12.5px">${st.down_p5_deg}° / ${st.down_p50_deg}°</span></div>
+      <div class="stat"><span class="k">Szczelność (STL)</span><span class="v" style="font-size:11.5px;color:${st.watertight ? '#3fb950' : '#d29922'}">${wtText}</span></div>
     `;
     document.getElementById("angle-bar").innerHTML = `
       <div class="seg-red" style="width:${lt45}%" title="<45°: ${lt45}%"></div>
@@ -389,6 +451,16 @@
     ]);
   }
 
+  function mat4Ortho(halfW, halfH, near, far) {
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      1 / halfW, 0, 0, 0,
+      0, 1 / halfH, 0, 0,
+      0, 0, 2 * nf, 0,
+      0, 0, (far + near) * nf, 1
+    ]);
+  }
+
   function mat4Mul(a, b) {
     const o = new Float32Array(16);
     for (let c = 0; c < 4; c++) {
@@ -403,7 +475,179 @@
     return o;
   }
 
-  function render() {
+  function getRotRows(y, p) {
+    const cy = Math.cos(y), sy = Math.sin(y);
+    const tx = p - Math.PI / 2;
+    const cx = Math.cos(tx), sx = Math.sin(tx);
+    return [
+      cy,      -sy,     0,
+      cx * sy, cx * cy, -sx,
+      sx * sy, sx * cy, cx
+    ];
+  }
+
+  // ---- Interactive 3D ViewCube ----
+  const vcCanvas = document.getElementById("viewcube");
+  const vcCtx = vcCanvas.getContext("2d");
+  const vcLabel = document.getElementById("viewcube-label");
+
+  const CUBE_FACES = [
+    { name: "PRZÓD", n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, 1] },
+    { name: "TYŁ",   n: [0,  1, 0], u: [-1, 0, 0], v: [0, 0, 1] },
+    { name: "PRAWO", n: [1,  0, 0], u: [0, 1, 0],  v: [0, 0, 1] },
+    { name: "LEWO",  n: [-1, 0, 0], u: [0, -1, 0], v: [0, 0, 1] },
+    { name: "GÓRA",  n: [0,  0, 1], u: [1, 0, 0],  v: [0, 1, 0] },
+    { name: "DÓŁ",   n: [0,  0,-1], u: [1, 0, 0],  v: [0, -1, 0] },
+  ];
+
+  const DIR_NAME = (v) => {
+    const parts = [];
+    if (v[2] > 0.5) parts.push("GÓRA");
+    else if (v[2] < -0.5) parts.push("DÓŁ");
+    if (v[1] < -0.5) parts.push("PRZÓD");
+    else if (v[1] > 0.5) parts.push("TYŁ");
+    if (v[0] > 0.5) parts.push("PRAWO");
+    else if (v[0] < -0.5) parts.push("LEWO");
+    return (parts.length === 3 ? "IZO " : "") + parts.join("–");
+  };
+
+  let vcMouse = { x: -1, y: -1, inside: false };
+  let vcHovered = null;
+  let vcHitZones = [];
+
+  function pointInQuad(px, py, q) {
+    let pos = 0, neg = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = q[i], b = q[(i + 1) % 4];
+      const cross = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+      if (cross >= 0) pos++;
+      if (cross <= 0) neg++;
+    }
+    return pos === 4 || neg === 4;
+  }
+
+  function drawViewCube(R) {
+    const W = vcCanvas.width, H = vcCanvas.height;
+    vcCtx.clearRect(0, 0, W, H);
+    const scale = 82;
+    const cx = W / 2, cy = H / 2;
+
+    const proj = (p) => {
+      const rx = R[0]*p[0] + R[1]*p[1] + R[2]*p[2];
+      const ry = R[3]*p[0] + R[4]*p[1] + R[5]*p[2];
+      const rz = R[6]*p[0] + R[7]*p[1] + R[8]*p[2];
+      const f = 4.6 / (4.6 - rz);
+      return [cx + rx * scale * f, cy - ry * scale * f, rz];
+    };
+
+    const facesDraw = CUBE_FACES.map(face => {
+      const nz = R[6]*face.n[0] + R[7]*face.n[1] + R[8]*face.n[2];
+      return { face, nz };
+    }).filter(x => x.nz > 0.02).sort((a, b) => a.nz - b.nz);
+
+    const edges = [-1.0, -0.46, 0.46, 1.0];
+    vcHitZones = [];
+
+    for (const item of facesDraw) {
+      const f = item.face;
+      const shade = Math.round(34 + 34 * item.nz);
+      // Draw 4 corners of full face background
+      const fc = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([su, sv]) =>
+        proj([f.n[0] + su*f.u[0] + sv*f.v[0], f.n[1] + su*f.u[1] + sv*f.v[1], f.n[2] + su*f.u[2] + sv*f.v[2]])
+      );
+      vcCtx.beginPath();
+      vcCtx.moveTo(fc[0][0], fc[0][1]);
+      for (let i = 1; i < 4; i++) vcCtx.lineTo(fc[i][0], fc[i][1]);
+      vcCtx.closePath();
+      vcCtx.fillStyle = `rgb(${shade}, ${shade+8}, ${shade+18})`;
+      vcCtx.fill();
+      vcCtx.strokeStyle = "#485463";
+      vcCtx.lineWidth = 2.4;
+      vcCtx.stroke();
+
+      // Build 3x3 sub-zones for hovering & clicking
+      for (let iu = 0; iu < 3; iu++) {
+        for (let iv = 0; iv < 3; iv++) {
+          const u0 = edges[iu], u1 = edges[iu + 1];
+          const v0 = edges[iv], v1 = edges[iv + 1];
+          const q = [[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([su, sv]) =>
+            proj([f.n[0] + su*f.u[0] + sv*f.v[0], f.n[1] + su*f.u[1] + sv*f.v[1], f.n[2] + su*f.u[2] + sv*f.v[2]])
+          );
+          const su = iu - 1, sv = iv - 1;
+          const target = [
+            f.n[0] + su * f.u[0] + sv * f.v[0],
+            f.n[1] + su * f.u[1] + sv * f.v[1],
+            f.n[2] + su * f.u[2] + sv * f.v[2],
+          ];
+          const isCenter = (iu === 1 && iv === 1);
+          vcHitZones.push({ q, target, label: DIR_NAME(target), isCenter, depth: item.nz });
+        }
+      }
+
+      // Draw crisp face text label (projected center)
+      const pc = proj(f.n);
+      const pu = proj([f.n[0] + f.u[0]*0.3, f.n[1] + f.u[1]*0.3, f.n[2] + f.u[2]*0.3]);
+      const pv = proj([f.n[0] + f.v[0]*0.3, f.n[1] + f.v[1]*0.3, f.n[2] + f.v[2]*0.3]);
+      vcCtx.save();
+      vcCtx.translate(pc[0], pc[1]);
+      vcCtx.fillStyle = "#e6edf3";
+      vcCtx.font = `bold ${Math.round(14 + 7 * item.nz)}px -apple-system, Segoe UI, sans-serif`;
+      vcCtx.textAlign = "center";
+      vcCtx.textBaseline = "middle";
+      vcCtx.globalAlpha = Math.max(0.25, Math.min(1.0, (item.nz - 0.12) * 1.4));
+      vcCtx.fillText(f.name, 0, 0);
+      vcCtx.restore();
+    }
+
+    // Highlight hovered zone on top
+    vcHovered = null;
+    if (vcMouse.inside) {
+      for (let i = vcHitZones.length - 1; i >= 0; i--) {
+        if (pointInQuad(vcMouse.x, vcMouse.y, vcHitZones[i].q)) {
+          vcHovered = vcHitZones[i];
+          break;
+        }
+      }
+    }
+    if (vcHovered) {
+      const q = vcHovered.q;
+      vcCtx.beginPath();
+      vcCtx.moveTo(q[0][0], q[0][1]);
+      for (let i = 1; i < 4; i++) vcCtx.lineTo(q[i][0], q[i][1]);
+      vcCtx.closePath();
+      vcCtx.fillStyle = "rgba(63, 185, 80, 0.42)";
+      vcCtx.fill();
+      vcCtx.strokeStyle = "#3fb950";
+      vcCtx.lineWidth = 2.2;
+      vcCtx.stroke();
+      vcLabel.textContent = vcHovered.label;
+    } else {
+      vcLabel.textContent = "Kliknij ścianę / krawędź / róg";
+    }
+  }
+
+  vcCanvas.addEventListener("mousemove", e => {
+    const rect = vcCanvas.getBoundingClientRect();
+    vcMouse.x = (e.clientX - rect.left) * (vcCanvas.width / rect.width);
+    vcMouse.y = (e.clientY - rect.top) * (vcCanvas.height / rect.height);
+    vcMouse.inside = true;
+  });
+  vcCanvas.addEventListener("mouseleave", () => { vcMouse.inside = false; vcHovered = null; });
+  vcCanvas.addEventListener("click", () => {
+    if (vcHovered) snapCameraTo(vcHovered.target);
+  });
+
+  function render(now) {
+    if (anim) {
+      const t = Math.min(1.0, (now - anim.t0) / anim.dur);
+      const ease = 1 - Math.pow(1 - t, 3);
+      yaw = anim.startYaw + (anim.endYaw - anim.startYaw) * ease;
+      pitch = anim.startPitch + (anim.endPitch - anim.startPitch) * ease;
+      if (t >= 1.0) anim = null;
+    } else if (autoSpin) {
+      yaw += 0.008;
+    }
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.floor(canvas.clientWidth * dpr);
     const h = Math.floor(canvas.clientHeight * dpr);
@@ -415,28 +659,24 @@
     gl.clearColor(0.055, 0.070, 0.095, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    if (autoSpin) yaw += 0.008;
+    const R = getRotRows(yaw, pitch);
+    drawViewCube(R);
 
     if (currentModel && vertCount > 0) {
-      const P = mat4Perspective(Math.PI / 4.2, w / Math.max(h, 1), 0.1, 30.0);
-      // Z-up camera transform: rotate around Z by yaw, then tilt X by (pitch - pi/2)
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const tx = pitch - Math.PI / 2;
-      const cx = Math.cos(tx), sx = Math.sin(tx);
-
-      // Rx(tx) * Rz(yaw)
-      const r00 = cy,      r01 = -sy,     r02 = 0;
-      const r10 = cx * sy, r11 = cx * cy, r12 = -sx;
-      const r20 = sx * sy, r21 = sx * cy, r22 = cx;
+      const aspect = w / Math.max(h, 1);
+      const fov = Math.PI / 4.2;
+      const P = isOrtho
+        ? mat4Ortho(dist * Math.tan(fov / 2) * aspect, dist * Math.tan(fov / 2), -12.0, 24.0)
+        : mat4Perspective(fov, aspect, 0.1, 30.0);
 
       const MV = new Float32Array([
-        r00, r10, r20, 0,
-        r01, r11, r21, 0,
-        r02, r12, r22, 0,
+        R[0], R[3], R[6], 0,
+        R[1], R[4], R[7], 0,
+        R[2], R[5], R[8], 0,
         panX, panY, -dist, 1
       ]);
       const MVP = mat4Mul(P, MV);
-      const rot3 = new Float32Array([r00, r10, r20, r01, r11, r21, r02, r12, r22]);
+      const rot3 = new Float32Array([R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]);
 
       const m = currentModel.mesh;
       const cutZ = m.z_min + zCutFrac * (m.z_max - m.z_min) + 0.001;
@@ -445,7 +685,6 @@
       gl.uniformMatrix3fv(uViewRot, false, rot3);
       gl.uniform1f(uZCut, cutZ);
       gl.uniform1i(uMode, colorMode);
-
       gl.drawArrays(gl.TRIANGLES, 0, vertCount);
     }
     requestAnimationFrame(render);
@@ -465,6 +704,7 @@
   let dragging = false, panMode = false, lx = 0, ly = 0;
   canvas.addEventListener("contextmenu", e => e.preventDefault());
   canvas.addEventListener("mousedown", e => {
+    anim = null;
     dragging = true;
     panMode = (e.button === 2 || e.shiftKey);
     lx = e.clientX; ly = e.clientY;
@@ -479,12 +719,12 @@
       panY -= dy * 0.004 * dist;
     } else {
       yaw += dx * 0.009;
-      pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.009));
+      pitch = Math.max(-1.55, Math.min(1.55, pitch + dy * 0.009));
     }
   });
   canvas.addEventListener("wheel", e => {
     e.preventDefault();
-    dist = Math.max(1.2, Math.min(8.0, dist * (e.deltaY > 0 ? 1.1 : 0.9)));
+    dist = Math.max(0.9, Math.min(8.0, dist * (e.deltaY > 0 ? 1.1 : 0.9)));
   }, { passive: false });
 
   document.getElementById("mode-angle").onclick = () => {
@@ -497,12 +737,23 @@
     document.getElementById("mode-shade").classList.add("active");
     document.getElementById("mode-angle").classList.remove("active");
   };
+  document.getElementById("proj-persp").onclick = () => {
+    isOrtho = false;
+    document.getElementById("proj-persp").classList.add("active");
+    document.getElementById("proj-ortho").classList.remove("active");
+  };
+  document.getElementById("proj-ortho").onclick = () => {
+    isOrtho = true;
+    document.getElementById("proj-ortho").classList.add("active");
+    document.getElementById("proj-persp").classList.remove("active");
+  };
   document.getElementById("zcut").oninput = e => {
     zCutFrac = e.target.value / 100.0;
     updateCutLabel();
   };
   document.getElementById("btn-reset").onclick = () => {
-    yaw = -0.7; pitch = 0.42; dist = 3.1; panX = 0; panY = 0;
+    anim = null;
+    yaw = -0.68; pitch = 0.42; dist = 3.1; panX = 0; panY = 0;
     zCutFrac = 1.0; document.getElementById("zcut").value = 100; updateCutLabel();
   };
   document.getElementById("btn-spin").onclick = e => {
@@ -511,7 +762,7 @@
   };
 
   if (models.length > 0) loadModel(0);
-  render();
+  requestAnimationFrame(render);
 })();
 </script>
 </body>

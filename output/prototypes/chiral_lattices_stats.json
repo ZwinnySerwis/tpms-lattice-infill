@@ -1,0 +1,59 @@
+[
+  {
+    "name": "04_lattice_chiral_x_diamond",
+    "dims_mm": [
+      72.0,
+      72.0,
+      60.0
+    ],
+    "triangles": 192460,
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 23975.1,
+    "relative_density_pct": 7.71,
+    "interior_area_mm2": 18613.9,
+    "bin_0_30_pct": 1.34,
+    "bin_30_45_pct": 1.89,
+    "bin_45_60_pct": 8.4,
+    "bin_60_75_pct": 76.34,
+    "bin_75_90_pct": 12.03,
+    "bin_85_90_pct": 3.9,
+    "down_lt45_of_down_pct": 3.19,
+    "down_lt45_of_all_pct": 1.58,
+    "down_p5_deg": 51.8,
+    "down_p50_deg": 67.3,
+    "stl_path": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\04_lattice_chiral_x_diamond.stl",
+    "gen_s": 22.58,
+    "preview_png": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\04_preview.png"
+  },
+  {
+    "name": "05_lattice_chiral_woven_diamond",
+    "dims_mm": [
+      72.0,
+      72.0,
+      60.0
+    ],
+    "triangles": 300364,
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 37376.1,
+    "relative_density_pct": 12.02,
+    "interior_area_mm2": 29209.7,
+    "bin_0_30_pct": 0.96,
+    "bin_30_45_pct": 1.58,
+    "bin_45_60_pct": 6.3,
+    "bin_60_75_pct": 75.38,
+    "bin_75_90_pct": 15.79,
+    "bin_85_90_pct": 4.29,
+    "down_lt45_of_down_pct": 2.78,
+    "down_lt45_of_all_pct": 1.35,
+    "down_p5_deg": 53.4,
+    "down_p50_deg": 68.8,
+    "stl_path": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\05_lattice_chiral_woven_diamond.stl",
+    "gen_s": 25.06,
+    "min_midspan_air_gap_mm": -0.56,
+    "preview_png": "C:\\Users\\Kleszcz\\.gemini\\antigravity\\scratch\\tpms-lattice-infill\\output\\prototypes\\05_preview.png",
+    "midslice_islands": 20,
+    "midslice_min_air_gap_mm": 5.51
+  }
+]

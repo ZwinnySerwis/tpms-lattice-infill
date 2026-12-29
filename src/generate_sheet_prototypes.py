@@ -292,31 +292,32 @@ def field_miura_accordion(X, Y, Z, wall_t):
 
 
 def field_gothic_tpms(X, Y, Z, wall_t):
-    """Open-channel Gothic Schwarz-D TPMS (sharpened crests + Z stretch for >=45 deg)."""
+    """OGD v2: 2-term diagonal triangular Schwarz-D + Gothic crown pinch.
+
+    Uses C_k(x-y)*S_k(z) + S_k(x+y)*C_k(z) with anisotropic normalizer (aniso_z=0.6975)
+    at az=1.75 so thick walls keep sharp pointed ◇/∧ gable roofs and 2 exact 50/50 labyrinths.
+    """
     Lxy = 30.0
-    alpha_z = 1.80
+    alpha_z = 1.75
+    ktri = 0.998
+    gothic = 0.55
+    aniso_z = 1.0 - 0.55 * gothic
     kx = 2.0 * np.pi / Lxy
     kz = kx / alpha_z
 
-    def g_wave(u, k_tri=0.96, blend=0.72):
-        t_val, t_der = smooth_tri(u, k=k_tri)
-        return blend * t_val + (1.0 - blend) * np.sin(u), blend * t_der + (1.0 - blend) * np.cos(u)
-
     def eval_D(px, py, pz):
-        sx, _ = g_wave(kx * px)
-        cx, _ = g_wave(kx * px + 0.5 * np.pi)
-        sy, _ = g_wave(kx * py)
-        cy, _ = g_wave(kx * py + 0.5 * np.pi)
-        sz, _ = g_wave(kz * pz)
-        cz, _ = g_wave(kz * pz + 0.5 * np.pi)
-        return sx * sy * sz + sx * cy * cz + cx * sy * cz + cx * cy * sz
+        cu, _ = smooth_tri(kx * (px - py) + 0.5 * np.pi, k=ktri)
+        sv, _ = smooth_tri(kx * (px + py), k=ktri)
+        sw, _ = smooth_tri(kz * pz, k=ktri)
+        cw, _ = smooth_tri(kz * pz + 0.5 * np.pi, k=ktri)
+        return cu * sw + sv * cw
 
-    eps = 0.25
+    eps = 0.18
     F = eval_D(X, Y, Z)
     dFx = (eval_D(X + eps, Y, Z) - eval_D(X - eps, Y, Z)) / (2.0 * eps)
     dFy = (eval_D(X, Y + eps, Z) - eval_D(X, Y - eps, Z)) / (2.0 * eps)
     dFz = (eval_D(X, Y, Z + eps) - eval_D(X, Y, Z - eps)) / (2.0 * eps)
-    gmag = np.sqrt(dFx * dFx + dFy * dFy + dFz * dFz) + 1e-6
+    gmag = np.sqrt(dFx * dFx + dFy * dFy + (aniso_z * dFz) ** 2) + 1e-6
     return np.abs(F) / gmag - 0.5 * wall_t
 
 
@@ -433,11 +434,12 @@ def render_preview_png(mesh: trimesh.Trimesh, stats: dict, title: str, out_png: 
 
     fig = plt.figure(figsize=(13, 9.5), facecolor="#11151c")
     fig.suptitle(
-        f"{title}  |  Gęstość: {stats['relative_density_pct']}%  |  "
+        f"{title}\nGęstość: {stats['relative_density_pct']}%  |  "
         f"<45° (dół): {stats['down_lt45_of_down_pct']}%  |  "
         f"45–75°: {round(stats['bin_45_60_pct']+stats['bin_60_75_pct'],1)}%  |  "
-        f"85–90°: {stats['bin_85_90_pct']}%",
-        color="#e6edf3", fontsize=12.5, fontweight="bold", y=0.97,
+        f"85–90°: {stats['bin_85_90_pct']}%  |  "
+        f"watertight: {'TAK' if stats['watertight'] else 'NIE'}",
+        color="#e6edf3", fontsize=11.0, fontweight="bold", y=0.975,
     )
 
     def setup_3d(ax, elev, azim, subtitle):
@@ -514,10 +516,10 @@ def main():
         ),
         (
             "03_sheet_gothic_tpms",
-            "03 — Gotycki Diament TPMS (rozciągnięty Z ×1.8, ostre ∧)",
+            "03 — OGD v2 (2-członowy przekątny + gothic=0.55, Z×1.75, 2 labirynty)",
             field_gothic_tpms,
-            0.95,
-            1.6,
+            0.90,
+            3.0,
         ),
     ]
 

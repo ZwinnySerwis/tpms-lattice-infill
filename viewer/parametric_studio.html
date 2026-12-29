@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TPMS &amp; Lattice — Parametryczne Studio 3D (offline)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --red: #f85149;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --gold: #d29922;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  aside {
+    width: 375px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    overflow-y: auto;
+  }
+  h1 { font-size: 15.5px; font-weight: 700; }
+  .subtitle { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .fam-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .fam-btn {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .fam-btn small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 400; }
+  .fam-btn:hover { border-color: var(--blue); }
+  .fam-btn.active { border-color: var(--green); background: #132219; }
+  .desc-box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.42;
+    color: #c9d1d9;
+  }
+  .param-box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 3px;
+  }
+  .slider-row label b { color: var(--green); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
+  .btn-row { display: flex; gap: 5px; }
+  .ctrl-btn {
+    flex: 1;
+    background: #21262d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .ctrl-btn:hover { border-color: #8b949e; }
+  .ctrl-btn.active { background: #1f6feb; border-color: #388bfd; }
+  .dl-btn {
+    width: 100%;
+    background: #238636;
+    border: 1px solid #2ea043;
+    color: #fff;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .dl-btn:hover { background: #2ea043; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .stat {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+  }
+  .stat .k { font-size: 9.5px; color: var(--muted); display: block; }
+  .stat .v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-track {
+    height: 9px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    background: #21262d;
+    border: 1px solid var(--border);
+    margin-top: 6px;
+  }
+  .seg-red { background: var(--red); }
+  .seg-green { background: var(--green); }
+  .seg-blue { background: var(--blue); }
+  .legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    margin-right: 3px;
+  }
+  .legend .lr::before { background: var(--red); }
+  .legend .lg::before { background: var(--green); }
+  .legend .lb::before { background: var(--blue); }
+  main {
+    flex: 1;
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #1c2430 0%, #0d1117 75%);
+  }
+  #gl { width: 100%; height: 100%; display: block; cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  .hud {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .hud b { color: var(--text); }
+  #viewcube-wrap {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    user-select: none;
+  }
+  #viewcube {
+    width: 140px;
+    height: 140px;
+    cursor: pointer;
+    border-radius: 10px;
+    background: rgba(13, 17, 23, 0.55);
+    border: 1px solid rgba(48, 54, 61, 0.85);
+  }
+  #viewcube-label {
+    font-size: 10px;
+    color: #c9d1d9;
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 7px;
+    min-height: 19px;
+  }
+  #status-pill {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: #c9d1d9;
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>Parametryczne Studio 3D</h1>
+    <div class="subtitle">100% offline · przeliczanie na żywo w przeglądarce + eksport STL</div>
+  </div>
+
+  <div>
+    <div class="section-label">Rodzina struktury</div>
+    <div class="fam-grid">
+      <button class="fam-btn active" data-fam="ogd">OGD · Diament TPMS<small>Sheet / Skeletal (2 lab.)</small></button>
+      <button class="fam-btn" data-fam="l1">L1 Voronoi D1/D2<small>Fasety · Sheet / Skeletal</small></button>
+      <button class="fam-btn" data-fam="chiral_x">Chiral X<small>Z węzłem centralnym</small></button>
+      <button class="fam-btn" data-fam="chiral_woven">Chiral Woven<small>4 łuki BEZ węzła śr.</small></button>
+    </div>
+  </div>
+
+  <div class="desc-box" id="fam-desc"></div>
+
+  <div>
+    <div class="section-label">Parametry geometrii</div>
+    <div class="param-box" id="param-controls"></div>
+  </div>
+
+  <div>
+    <div class="section-label">Rozdzielczość siatki &amp; eksport</div>
+    <div class="btn-row" style="margin-bottom:6px">
+      <button class="ctrl-btn active" id="res-fast">Szybka (34³)</button>
+      <button class="ctrl-btn" id="res-high">Wysoka (48³)</button>
+    </div>
+    <button class="dl-btn" id="btn-export-stl">⬇ Pobierz aktualny STL</button>
+  </div>
+
+  <div>
+    <div class="section-label">Widok &amp; slicer</div>
+    <div class="btn-row" style="margin-bottom:5px">
+      <button class="ctrl-btn active" id="mode-angle">Mapa kątów</button>
+      <button class="ctrl-btn" id="mode-shade">Cieniowanie 3D</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:6px">
+      <button class="ctrl-btn active" id="proj-persp">Perspektywa</button>
+      <button class="ctrl-btn" id="proj-ortho">Ortogonalny</button>
+    </div>
+    <div class="slider-row">
+      <label><span>Cięcie warstwowe Z</span><b id="zcut-val">100%</b></label>
+      <input type="range" id="zcut" min="5" max="100" value="100" step="1" />
+    </div>
+    <div class="btn-row" style="margin-top:5px">
+      <button class="ctrl-btn" id="btn-reset">Reset widoku</button>
+      <button class="ctrl-btn" id="btn-spin">Auto-obrót: WYŁ</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Pomiary na żywo (wewnątrz bryły)</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="bar-track" id="angle-bar"></div>
+    <div class="legend">
+      <span class="lr">&lt;45° (zwis)</span>
+      <span class="lg">45–75° (ok)</span>
+      <span class="lb">75–90° (pion)</span>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <canvas id="gl"></canvas>
+  <div id="status-pill">Gotowe</div>
+  <div id="viewcube-wrap">
+    <canvas id="viewcube" width="280" height="280"></canvas>
+    <div id="viewcube-label">Kliknij ścianę / krawędź / róg</div>
+  </div>
+  <div class="hud">
+    <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>PPM / Shift+LPM</b> przesuwanie &nbsp;·&nbsp; <b>ViewCube</b> szybkie widoki
+  </div>
+</main>
+
+<script>
+(() => {
+  // ====== Pure-JS Kuhn Marching Tetrahedra Engine ======
+  const OFF = [
+    [0,0,0],[1,0,0],[0,1,0],[1,1,0],
+    [0,0,1],[1,0,1],[0,1,1],[1,1,1]
+  ];
+  const TETS = [
+    [0,1,3,7],[0,1,5,7],[0,2,3,7],
+    [0,2,6,7],[0,4,5,7],[0,4,6,7]
+  ];
+
+  function extractIsosurface(phi, nx, ny, nz, x0, x1, y0, y1, z0, z1) {
+    const dx = (x1 - x0) / (nx - 1);
+    const dy = (y1 - y0) / (ny - 1);
+    const dz = (z1 - z0) / (nz - 1);
+    const sy = nz;
+    const sx = ny * nz;
+
+    const posArr = [];
+    const nrmArr = [];
+    const px = new Float32Array(4), py = new Float32Array(4), pz = new Float32Array(4), pv = new Float32Array(4);
+    const ins = new Int32Array(4), outs = new Int32Array(4);
+
+    function interp(i, j) {
+      const va = pv[i], vb = pv[j];
+      const d = vb - va;
+      let t = Math.abs(d) > 1e-10 ? -va / d : 0.5;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      return [
+        px[i] + t * (px[j] - px[i]),
+        py[i] + t * (py[j] - py[i]),
+        pz[i] + t * (pz[j] - pz[i])
+      ];
+    }
+
+    function pushTri(a, b, c, rx, ry, rz) {
+      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      let nx_ = uy*vz - uz*vy;
+      let ny_ = uz*vx - ux*vz;
+      let nz_ = ux*vy - uy*vx;
+      const len = Math.hypot(nx_, ny_, nz_);
+      if (len < 1e-10) return;
+      if (nx_*rx + ny_*ry + nz_*rz < 0) {
+        const tmp = b; b = c; c = tmp;
+        nx_ = -nx_; ny_ = -ny_; nz_ = -nz_;
+      }
+      nx_ /= len; ny_ /= len; nz_ /= len;
+      posArr.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+      nrmArr.push(nx_,ny_,nz_, nx_,ny_,nz_, nx_,ny_,nz_);
+    }
+
+    for (let i = 0; i < nx - 1; i++) {
+      const bx = x0 + i * dx;
+      for (let j = 0; j < ny - 1; j++) {
+        const by = y0 + j * dy;
+        for (let k = 0; k < nz - 1; k++) {
+          const base = i * sx + j * sy + k;
+          // Fast skip empty voxels
+          let cnt = 0;
+          if (phi[base] < 0) cnt++;
+          if (phi[base + sx] < 0) cnt++;
+          if (phi[base + sy] < 0) cnt++;
+          if (phi[base + sx + sy] < 0) cnt++;
+          if (phi[base + 1] < 0) cnt++;
+          if (phi[base + sx + 1] < 0) cnt++;
+          if (phi[base + sy + 1] < 0) cnt++;
+          if (phi[base + sx + sy + 1] < 0) cnt++;
+          if (cnt === 0 || cnt === 8) continue;
+
+          const bz = z0 + k * dz;
+          for (let ti = 0; ti < 6; ti++) {
+            const tet = TETS[ti];
+            let ni = 0, no = 0;
+            for (let m = 0; m < 4; m++) {
+              const o = OFF[tet[m]];
+              const v = phi[base + o[0]*sx + o[1]*sy + o[2]];
+              pv[m] = v;
+              px[m] = bx + o[0]*dx;
+              py[m] = by + o[1]*dy;
+              pz[m] = bz + o[2]*dz;
+              if (v < 0) ins[ni++] = m; else outs[no++] = m;
+            }
+            if (ni === 0 || ni === 4) continue;
+            if (ni === 1) {
+              const a = ins[0], o0 = outs[0], o1 = outs[1], o2 = outs[2];
+              const rx = (px[o0]+px[o1]+px[o2])/3 - px[a];
+              const ry = (py[o0]+py[o1]+py[o2])/3 - py[a];
+              const rz = (pz[o0]+pz[o1]+pz[o2])/3 - pz[a];
+              pushTri(interp(a,o0), interp(a,o1), interp(a,o2), rx, ry, rz);
+            } else if (ni === 3) {
+              const o = outs[0], i0 = ins[0], i1 = ins[1], i2 = ins[2];
+              const rx = px[o] - (px[i0]+px[i1]+px[i2])/3;
+              const ry = py[o] - (py[i0]+py[i1]+py[i2])/3;
+              const rz = pz[o] - (pz[i0]+pz[i1]+pz[i2])/3;
+              pushTri(interp(i0,o), interp(i1,o), interp(i2,o), rx, ry, rz);
+            } else {
+              const i0 = ins[0], i1 = ins[1], o0 = outs[0], o1 = outs[1];
+              const q00 = interp(i0, o0), q01 = interp(i0, o1);
+              const q11 = interp(i1, o1), q10 = interp(i1, o0);
+              const rx = 0.5*(px[o0]+px[o1]) - 0.5*(px[i0]+px[i1]);
+              const ry = 0.5*(py[o0]+py[o1]) - 0.5*(py[i0]+py[i1]);
+              const rz = 0.5*(pz[o0]+pz[o1]) - 0.5*(pz[i0]+pz[i1]);
+              pushTri(q00, q01, q11, rx, ry, rz);
+              pushTri(q00, q11, q10, rx, ry, rz);
+            }
+          }
+        }
+      }
+    }
+    return {
+      pos: new Float32Array(posArr),
+      nrm: new Float32Array(nrmArr),
+      triCount: (posArr.length / 9) | 0
+    };
+  }
+
+  // ====== Helper Math ======
+  function smin(a, b, k) {
+    if (k <= 0.01) return a < b ? a : b;
+    const h = Math.max(k - Math.abs(a - b), 0) / k;
+    return Math.min(a, b) - h * h * k * 0.25;
+  }
+
+  function triWave(u, kSharp) {
+    const s = Math.sin(u);
+    if (kSharp <= 0.01) return s;
+    const kc = 0.998;
+    const tw = (2 / Math.PI) * Math.asin(kc * s);
+    return (1 - kSharp) * s + kSharp * tw;
+  }
+
+  // ====== Family Definitions ======
+  const FAMILIES = {
+    ogd: {
+      desc: "OGD v2 — 2-członowy przekątny Schwarz-D z falą trójkątną + anizotropowe ostrzenie kalenic (gothic). Zapisane Twoje ustawienia (2×2, α_z=1.75, k=1.00, t=3.0 mm). W trybie Skeletal drukowany jest 1 z 2 niezależnych labiryntów 50/50.",
+      defaults: { az: 1.75, k: 1.00, gothic: 0.55, thick: 3.0, cells: 2, mode: "sheet" },
+      controls: [
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.4, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "k", type: "range", label: "Ostrość daszków ∧ (k)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "gothic", type: "range", label: "Szpic daszków (gothic)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.8, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    l1: {
+      desc: "Voronoi D1/D2: w trybie „Pręty D1/D2” (domyślny!) zamiast punktów używa 1D prętów sieci diamentu — usuwa poziome czerwone poprzeczki i daje ostre rombowe otwory ◇ z 2 niezależnymi labiryntami.",
+      defaults: { base: "struts", metric: "cone", mode: "sheet", wz: 0.80, az: 1.75, thick: 3.0, cells: 1 },
+      controls: [
+        { key: "base", type: "toggle", label: "Baza Voronoi", opts: [["struts","Pręty D1/D2 (ostre ◇)"],["points","Punkty D1/D2"]] },
+        { key: "metric", type: "toggle", label: "Metryka", opts: [["cone","Stożek"],["l1","L1 (fasety)"],["l2","L2 (gładka)"]] },
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "wz", type: "range", label: "Waga osi Z (wz)", min: 0.4, max: 1.4, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.2, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "thick", type: "range", label: "Grubość / offset", min: 0.8, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    chiral_x: {
+      desc: "Parametryczny Chiral X (z węzłem centralnym): zapisane Twoje optymalne parametry (2×2 przeciwbieżne, romb ◇, α_z=1.50, swirl=4.2, w=2.5, h=2.8, smin=1.6 mm).",
+      defaults: { az: 1.50, swirl: 4.2, w: 2.5, h: 2.8, smin: 1.6, profile: "diamond", cells: 2 },
+      controls: [
+        { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
+        { key: "cells", type: "toggle", label: "Układ komórek", opts: [[1,"1×1"],[2,"2×2 (przeciwbieżne)"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.0, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "swirl", type: "range", label: "Skręt chiralny (swirl)", min: 0.0, max: 8.5, step: 0.2, fmt: v => v.toFixed(1) + " mm" },
+        { key: "w", type: "range", label: "Półszerokość (w)", min: 1.4, max: 4.2, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "h", type: "range", label: "Półwysokość (h)", min: 1.4, max: 5.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "smin", type: "range", label: "Promień węzłów (smin)", min: 0.4, max: 4.0, step: 0.2, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    chiral_woven: {
+      desc: "Prawdziwa wizja z Twojego naprawionego tpms_Woven.step! 4 ciągłe łuki od narożnika do przeciwległego narożnika BEZ węzła centralnego. Zapisane Twoje optymalne parametry (2×2, romb ◇, α_z=1.50, bow=10.0, w=2.5, h=2.8 mm).",
+      defaults: { az: 1.50, bow: 10.0, w: 2.5, h: 2.8, profile: "diamond", cells: 2 },
+      controls: [
+        { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
+        { key: "cells", type: "toggle", label: "Układ komórek", opts: [[1,"1×1"],[2,"2×2 (przeciwbieżne)"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.0, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "bow", type: "range", label: "Odsunięcie łuków (otwór)", min: 0.0, max: 16.0, step: 0.5, fmt: v => v.toFixed(1) + " mm" },
+        { key: "w", type: "range", label: "Półszerokość (w)", min: 1.4, max: 4.2, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "h", type: "range", label: "Półwysokość (h)", min: 1.4, max: 5.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    }
+  };
+
+  let curFam = "ogd";
+  let params = { ...FAMILIES.ogd.defaults };
+  let gridN = 34;
+
+  // ====== Precompute Diamond Nodes & Strut Edges for Voronoi D1/D2 ======
+  const D_A = [[0,0,0],[0,0.5,0.5],[0.5,0,0.5],[0.5,0.5,0]];
+  const D_DIRS = [[0.25,0.25,0.25],[0.25,-0.25,-0.25],[-0.25,0.25,-0.25],[-0.25,-0.25,0.25]];
+  const D1_UNIT = [], D2_UNIT = [], E1_UNIT = [], E2_UNIT = [];
+  for (const a of D_A) {
+    D1_UNIT.push([a[0], a[1], a[2]]);
+    D1_UNIT.push([(a[0]+0.25)%1, (a[1]+0.25)%1, (a[2]+0.25)%1]);
+    for (const d of D_DIRS) {
+      E1_UNIT.push([a[0], a[1], a[2], a[0]+d[0], a[1]+d[1], a[2]+d[2]]);
+      E2_UNIT.push([a[0]+0.5, a[1]+0.5, a[2]+0.5, a[0]+0.5+d[0], a[1]+0.5+d[1], a[2]+0.5+d[2]]);
+    }
+  }
+  for (const p of D1_UNIT) D2_UNIT.push([(p[0]+0.5)%1, (p[1]+0.5)%1, (p[2]+0.5)%1]);
+
+  function buildStrutPolylines(fam, p, pitch, cellZ) {
+    const nc = p.cells | 0;
+    const halfXY = 0.5 * pitch;
+    const halfZ = 0.5 * cellZ;
+    const curves = [];
+    const nSeg = 16;
+
+    for (let ix = 0; ix < nc; ix++) {
+      for (let iy = 0; iy < nc; iy++) {
+        const cx = (ix - 0.5 * (nc - 1)) * pitch;
+        const cy = (iy - 0.5 * (nc - 1)) * pitch;
+        const chir = ((ix + iy) % 2 === 0) ? 1 : -1;
+        const corners = [
+          [-halfXY, -halfXY, -halfZ],
+          [ halfXY, -halfXY, -halfZ],
+          [ halfXY,  halfXY, -halfZ],
+          [-halfXY,  halfXY, -halfZ],
+        ];
+        for (const [sx, sy, sz] of corners) {
+          const r = Math.hypot(sx, sy);
+          const tx = (-sy / r) * chir;
+          const ty = ( sx / r) * chir;
+          const pts = [];
+          for (let s = 0; s <= nSeg; s++) {
+            const u = -1 + 2 * (s / nSeg); // [-1, 1]
+            let x, y, z;
+            if (fam === "chiral_x") {
+              const env = u * (1 - u * u) * 2.598;
+              x = cx + u * sx + p.swirl * env * tx;
+              y = cy + u * sy + p.swirl * env * ty;
+              z = u * halfZ;
+            } else {
+              // Exact topology of Michał's fixed tpms_Woven.step: 4 bowing arcs bypassing center!
+              const bow = p.bow * (1 - u * u);
+              x = cx + u * sx + bow * tx;
+              y = cy + u * sy + bow * ty;
+              z = u * halfZ;
+            }
+            pts.push([x, y, z]);
+          }
+          curves.push(pts);
+        }
+      }
+    }
+    return curves;
+  }
+
+  function buildFieldAndMesh(fam, p, N) {
+    const t0 = performance.now();
+    let Lxy = 30.0, x0, x1, y0, y1, z0, z1;
+    let pitch = 40.0;
+    if (fam === "ogd" || fam === "l1") {
+      const nc = fam === "ogd" ? (p.cells | 0) : 1;
+      const spanXY = Lxy * nc;
+      const cellZ = Lxy * p.az;
+      x0 = -0.5 * spanXY; x1 = 0.5 * spanXY;
+      y0 = -0.5 * spanXY; y1 = 0.5 * spanXY;
+      z0 = -0.5 * Math.min(cellZ, spanXY * 1.35);
+      z1 = -z0;
+      if (nc === 1) { z0 = -0.5 * cellZ; z1 = 0.5 * cellZ; }
+    } else {
+      const nc = p.cells | 0;
+      const spanXY = pitch * nc;
+      const cellZ = pitch * p.az;
+      x0 = -0.5 * spanXY - 3.5; x1 = 0.5 * spanXY + 3.5;
+      y0 = -0.5 * spanXY - 3.5; y1 = 0.5 * spanXY + 3.5;
+      z0 = -0.5 * cellZ; z1 = 0.5 * cellZ;
+    }
+
+    const pad = Math.max(x1-x0, y1-y0, z1-z0) / (N - 3) * 1.25;
+    const gx0 = x0 - pad, gx1 = x1 + pad;
+    const gy0 = y0 - pad, gy1 = y1 + pad;
+    const gz0 = z0 - pad, gz1 = z1 + pad;
+    const dx = (gx1 - gx0) / (N - 1);
+    const dy = (gy1 - gy0) / (N - 1);
+    const dz = (gz1 - gz0) / (N - 1);
+
+    const phi = new Float32Array(N * N * N);
+    const raw = (fam === "ogd" || fam === "l1") ? new Float32Array(N * N * N) : null;
+
+    if (fam === "ogd") {
+      // OGD v2: 2-term diagonal Schwarz-D C_k(x-y)*S_k(z) + S_k(x+y)*C_k(z) + Gothic crown pinch!
+      const kx = 2 * Math.PI / Lxy;
+      const kz = kx / p.az;
+      const k = p.k;
+      const anisoZ = 1.0 - 0.55 * (p.gothic || 0.0);
+      for (let i = 0; i < N; i++) {
+        const x = gx0 + i * dx;
+        for (let j = 0; j < N; j++) {
+          const y = gy0 + j * dy;
+          const cu = triWave(kx * (x - y) + Math.PI * 0.5, k);
+          const sv = triWave(kx * (x + y), k);
+          const off = (i * N + j) * N;
+          for (let q = 0; q < N; q++) {
+            const z = gz0 + q * dz;
+            const sw = triWave(kz * z, k), cw = triWave(kz * z + Math.PI * 0.5, k);
+            raw[off + q] = cu * sw + sv * cw;
+          }
+        }
+      }
+      // Anisotropic gradient normalizer sharpens thick horizontal crowns into pointed ∧ gables!
+      const halfT = 0.5 * p.thick;
+      for (let i = 0; i < N; i++) {
+        const x = gx0 + i * dx;
+        const bx = Math.max(x0 - x, x - x1);
+        const im = Math.max(0, i-1), ip = Math.min(N-1, i+1);
+        const sx_ = (ip - im) * dx;
+        for (let j = 0; j < N; j++) {
+          const y = gy0 + j * dy;
+          const by = Math.max(y0 - y, y - y1);
+          const jm = Math.max(0, j-1), jp = Math.min(N-1, j+1);
+          const sy_ = (jp - jm) * dy;
+          for (let q = 0; q < N; q++) {
+            const z = gz0 + q * dz;
+            const bz = Math.max(z0 - z, z - z1);
+            const qm = Math.max(0, q-1), qp = Math.min(N-1, q+1);
+            const sz_ = (qp - qm) * dz;
+            const idx = (i * N + j) * N + q;
+            const gx = (raw[(ip*N+j)*N+q] - raw[(im*N+j)*N+q]) / sx_;
+            const gy = (raw[(i*N+jp)*N+q] - raw[(i*N+jm)*N+q]) / sy_;
+            const gz = (raw[(i*N+j)*N+qp] - raw[(i*N+j)*N+qm]) / sz_;
+            const gm = Math.hypot(gx, gy, anisoZ * gz) + 1e-6;
+            const sd = raw[idx] / gm;
+            const val = p.mode === "sheet" ? (Math.abs(sd) - halfT) : (sd + (p.thick - 1.0) * 1.4 - 0.5);
+            phi[idx] = Math.max(val, Math.max(bx, Math.max(by, bz)));
+          }
+        }
+      }
+    } else if (fam === "l1") {
+      const Lz = Lxy * p.az;
+      const wz = p.wz;
+      const metMode = p.metric === "l1" ? 0 : (p.metric === "cone" ? 1 : 2);
+      if (p.base === "struts") {
+        // 1D Strut-Voronoi D1 vs D2 -> sharp pointed diamond ◇ holes, zero flat horizontal bars!
+        function packEdges(eu) {
+          const ax=[], ay=[], az_=[], bx=[], by=[], bz=[], il2=[];
+          for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) for (const oz of [-1, 0, 1]) {
+            for (const e of eu) {
+              const mx = 0.5*(e[0]+e[3]+2*ox)*Lxy, my = 0.5*(e[1]+e[4]+2*oy)*Lxy, mz = 0.5*(e[2]+e[5]+2*oz)*Lz;
+              if (mx < x0 - Lxy*0.75 || mx > x1 + Lxy*0.75 || my < y0 - Lxy*0.75 || my > y1 + Lxy*0.75 || mz < z0 - Lz*0.75 || mz > z1 + Lz*0.75) continue;
+              const p0x=(e[0]+ox)*Lxy, p0y=(e[1]+oy)*Lxy, p0z=(e[2]+oz)*Lz;
+              const dx_=(e[3]-e[0])*Lxy, dy_=(e[4]-e[1])*Lxy, dz_=(e[5]-e[2])*Lz;
+              ax.push(p0x); ay.push(p0y); az_.push(p0z);
+              bx.push(dx_); by.push(dy_); bz.push(dz_);
+              il2.push(1.0 / (dx_*dx_ + dy_*dy_ + dz_*dz_ + 1e-9));
+            }
+          }
+          return {
+            ax: new Float32Array(ax), ay: new Float32Array(ay), az: new Float32Array(az_),
+            bx: new Float32Array(bx), by: new Float32Array(by), bz: new Float32Array(bz),
+            il2: new Float32Array(il2), n: ax.length
+          };
+        }
+        const s1 = packEdges(E1_UNIT), s2 = packEdges(E2_UNIT);
+        for (let i = 0; i < N; i++) {
+          const x = gx0 + i * dx;
+          for (let j = 0; j < N; j++) {
+            const y = gy0 + j * dy;
+            const off = (i * N + j) * N;
+            for (let q = 0; q < N; q++) {
+              const z = gz0 + q * dz;
+              let b1 = 1e9, b2 = 1e9;
+              for (let r = 0; r < s1.n; r++) {
+                const rx = x-s1.ax[r], ry = y-s1.ay[r], rz = z-s1.az[r];
+                let t = (rx*s1.bx[r] + ry*s1.by[r] + rz*s1.bz[r]) * s1.il2[r];
+                if (t < 0) t = 0; else if (t > 1) t = 1;
+                const ex = Math.abs(rx - t*s1.bx[r]), ey = Math.abs(ry - t*s1.by[r]), ez = Math.abs(rz - t*s1.bz[r]);
+                const d = metMode === 0 ? (ex + ey + wz*ez) : (metMode === 1 ? (Math.sqrt(ex*ex+ey*ey) + wz*ez) : (ex*ex+ey*ey+wz*wz*ez*ez));
+                if (d < b1) b1 = d;
+              }
+              for (let r = 0; r < s2.n; r++) {
+                const rx = x-s2.ax[r], ry = y-s2.ay[r], rz = z-s2.az[r];
+                let t = (rx*s2.bx[r] + ry*s2.by[r] + rz*s2.bz[r]) * s2.il2[r];
+                if (t < 0) t = 0; else if (t > 1) t = 1;
+                const ex = Math.abs(rx - t*s2.bx[r]), ey = Math.abs(ry - t*s2.by[r]), ez = Math.abs(rz - t*s2.bz[r]);
+                const d = metMode === 0 ? (ex + ey + wz*ez) : (metMode === 1 ? (Math.sqrt(ex*ex+ey*ey) + wz*ez) : (ex*ex+ey*ey+wz*wz*ez*ez));
+                if (d < b2) b2 = d;
+              }
+              raw[off + q] = metMode === 2 ? (Math.sqrt(b1) - Math.sqrt(b2)) : (b1 - b2);
+            }
+          }
+        }
+      } else {
+        const n1x=[], n1y=[], n1z=[], n2x=[], n2y=[], n2z=[];
+        const padX = Lxy * 0.55, padZ = Lz * 0.55;
+        for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) for (const oz of [-1, 0, 1]) {
+          for (const u of D1_UNIT) {
+            const px = (u[0]+ox)*Lxy, py = (u[1]+oy)*Lxy, pz = (u[2]+oz)*Lz;
+            if (px >= x0-padX && px <= x1+padX && py >= y0-padX && py <= y1+padX && pz >= z0-padZ && pz <= z1+padZ) {
+              n1x.push(px); n1y.push(py); n1z.push(pz);
+            }
+          }
+          for (const u of D2_UNIT) {
+            const px = (u[0]+ox)*Lxy, py = (u[1]+oy)*Lxy, pz = (u[2]+oz)*Lz;
+            if (px >= x0-padX && px <= x1+padX && py >= y0-padX && py <= y1+padX && pz >= z0-padZ && pz <= z1+padZ) {
+              n2x.push(px); n2y.push(py); n2z.push(pz);
+            }
+          }
+        }
+        const f1x = new Float32Array(n1x), f1y = new Float32Array(n1y), f1z = new Float32Array(n1z), m1 = f1x.length;
+        const f2x = new Float32Array(n2x), f2y = new Float32Array(n2y), f2z = new Float32Array(n2z), m2 = f2x.length;
+        for (let i = 0; i < N; i++) {
+          const x = gx0 + i * dx;
+          for (let j = 0; j < N; j++) {
+            const y = gy0 + j * dy;
+            const off = (i * N + j) * N;
+            for (let q = 0; q < N; q++) {
+              const z = gz0 + q * dz;
+              let b1 = 1e9, b2 = 1e9;
+              if (metMode === 0) {
+                for (let r = 0; r < m1; r++) {
+                  const d = Math.abs(x-f1x[r]) + Math.abs(y-f1y[r]) + wz*Math.abs(z-f1z[r]);
+                  if (d < b1) b1 = d;
+                }
+                for (let r = 0; r < m2; r++) {
+                  const d = Math.abs(x-f2x[r]) + Math.abs(y-f2y[r]) + wz*Math.abs(z-f2z[r]);
+                  if (d < b2) b2 = d;
+                }
+              } else if (metMode === 1) {
+                for (let r = 0; r < m1; r++) {
+                  const a = x-f1x[r], b = y-f1y[r];
+                  const d = Math.sqrt(a*a + b*b) + wz*Math.abs(z-f1z[r]);
+                  if (d < b1) b1 = d;
+                }
+                for (let r = 0; r < m2; r++) {
+                  const a = x-f2x[r], b = y-f2y[r];
+                  const d = Math.sqrt(a*a + b*b) + wz*Math.abs(z-f2z[r]);
+                  if (d < b2) b2 = d;
+                }
+              } else {
+                for (let r = 0; r < m1; r++) {
+                  const a = x-f1x[r], b = y-f1y[r], c = wz*(z-f1z[r]);
+                  const d = a*a + b*b + c*c;
+                  if (d < b1) b1 = d;
+                }
+                for (let r = 0; r < m2; r++) {
+                  const a = x-f2x[r], b = y-f2y[r], c = wz*(z-f2z[r]);
+                  const d = a*a + b*b + c*c;
+                  if (d < b2) b2 = d;
+                }
+                b1 = Math.sqrt(b1); b2 = Math.sqrt(b2);
+              }
+              raw[off + q] = b1 - b2;
+            }
+          }
+        }
+      }
+      const halfT = 0.5 * p.thick;
+      for (let i = 0; i < N; i++) {
+        const x = gx0 + i * dx;
+        const bx = Math.max(x0 - x, x - x1);
+        const im = Math.max(0, i-1), ip = Math.min(N-1, i+1);
+        const sx_ = (ip - im) * dx;
+        for (let j = 0; j < N; j++) {
+          const y = gy0 + j * dy;
+          const by = Math.max(y0 - y, y - y1);
+          const jm = Math.max(0, j-1), jp = Math.min(N-1, j+1);
+          const sy_ = (jp - jm) * dy;
+          for (let q = 0; q < N; q++) {
+            const z = gz0 + q * dz;
+            const bz = Math.max(z0 - z, z - z1);
+            const qm = Math.max(0, q-1), qp = Math.min(N-1, q+1);
+            const sz_ = (qp - qm) * dz;
+            const idx = (i * N + j) * N + q;
+            const gx = (raw[(ip*N+j)*N+q] - raw[(im*N+j)*N+q]) / sx_;
+            const gy = (raw[(i*N+jp)*N+q] - raw[(i*N+jm)*N+q]) / sy_;
+            const gz = (raw[(i*N+j)*N+qp] - raw[(i*N+j)*N+qm]) / sz_;
+            const gm = Math.hypot(gx, gy, gz) + 1e-6;
+            const sd = raw[idx] / gm;
+            const val = p.mode === "sheet" ? (Math.abs(sd) - halfT) : (sd + (p.thick - 1.0) * 1.4 - 0.5);
+            phi[idx] = Math.max(val, Math.max(bx, Math.max(by, bz)));
+          }
+        }
+      }
+    } else {
+      // Strut-based Chiral X / Chiral Woven with Z-locked rounded diamond ◇ or round ●
+      const cellZ = pitch * p.az;
+      const curves = buildStrutPolylines(fam, p, pitch, cellZ);
+      const isDiamond = p.profile === "diamond";
+      const hw = p.w, hh = p.h;
+      const invW = 1 / hw, invH = 1 / hh;
+      const normD = Math.hypot(invW, invH);
+      const cornerR = isDiamond ? 0.38 : 0.0;
+      const kBlend = fam === "chiral_x" ? p.smin : 1.4;
+
+      // Precompute segment frames
+      const segs = [];
+      for (const c of curves) {
+        for (let s = 0; s < c.length - 1; s++) {
+          const a = c[s], b = c[s + 1];
+          const abx = b[0]-a[0], aby = b[1]-a[1], abz = b[2]-a[2];
+          const l2 = abx*abx + aby*aby + abz*abz + 1e-9;
+          const invL = 1 / Math.sqrt(l2);
+          const tx = abx*invL, ty = aby*invL, tz = abz*invL;
+          // u = normalize(t x Z) = normalize(ty, -tx, 0)
+          let ux = ty, uy = -tx, ul = Math.hypot(ux, uy);
+          if (ul < 1e-4) { ux = 1; uy = 0; } else { ux /= ul; uy /= ul; }
+          // v = u x t
+          const vx = uy*tz, vy = -ux*tz, vz = ux*ty - uy*tx;
+          segs.push({
+            ax: a[0], ay: a[1], az: a[2],
+            abx, aby, abz, l2, tx, ty, tz, ux, uy, vx, vy, vz,
+            minx: Math.min(a[0],b[0]) - hw - 4.5, maxx: Math.max(a[0],b[0]) + hw + 4.5,
+            miny: Math.min(a[1],b[1]) - hw - 4.5, maxy: Math.max(a[1],b[1]) + hw + 4.5,
+            minz: Math.min(a[2],b[2]) - hh - 4.5, maxz: Math.max(a[2],b[2]) + hh + 4.5,
+          });
+        }
+      }
+
+      phi.fill(100.0);
+      for (let i = 0; i < N; i++) {
+        const x = gx0 + i * dx;
+        const bx = Math.max(x0 - x, x - x1);
+        for (let j = 0; j < N; j++) {
+          const y = gy0 + j * dy;
+          const by = Math.max(y0 - y, y - y1);
+          const off = (i * N + j) * N;
+          for (let q = 0; q < N; q++) {
+            const z = gz0 + q * dz;
+            const bz = Math.max(z0 - z, z - z1);
+            let dAcc = 100.0;
+            for (let s = 0; s < segs.length; s++) {
+              const sg = segs[s];
+              if (x < sg.minx || x > sg.maxx || y < sg.miny || y > sg.maxy || z < sg.minz || z > sg.maxz) continue;
+              const rx = x - sg.ax, ry = y - sg.ay, rz = z - sg.az;
+              let proj = (rx*sg.abx + ry*sg.aby + rz*sg.abz) / sg.l2;
+              if (proj < 0) proj = 0; else if (proj > 1) proj = 1;
+              const dfx = rx - proj*sg.abx, dfy = ry - proj*sg.aby, dfz = rz - proj*sg.abz;
+              let d;
+              if (isDiamond) {
+                const aC = Math.abs(dfx*sg.ux + dfy*sg.uy);
+                const bC = Math.abs(dfx*sg.vx + dfy*sg.vy + dfz*sg.vz);
+                d = (aC*invW + bC*invH - 1.0) / normD - cornerR;
+              } else {
+                d = Math.hypot(dfx, dfy, dfz) - 0.5*(hw + hh);
+              }
+              dAcc = smin(dAcc, d, kBlend);
+            }
+            phi[off + q] = Math.max(dAcc, Math.max(bx, Math.max(by, bz)));
+          }
+        }
+      }
+    }
+
+    // Measure relative density from inside voxel fraction
+    let inCnt = 0, totCnt = 0;
+    for (let i = 0; i < N; i++) {
+      const x = gx0 + i * dx; if (x < x0 || x > x1) continue;
+      for (let j = 0; j < N; j++) {
+        const y = gy0 + j * dy; if (y < y0 || y > y1) continue;
+        const off = (i * N + j) * N;
+        for (let q = 0; q < N; q++) {
+          const z = gz0 + q * dz; if (z < z0 || z > z1) continue;
+          totCnt++;
+          if (phi[off + q] < 0) inCnt++;
+        }
+      }
+    }
+    const relDens = totCnt > 0 ? (100 * inCnt / totCnt) : 0;
+
+    const mesh = extractIsosurface(phi, N, N, N, gx0, gx1, gy0, gy1, gz0, gz1);
+
+    // Measure overhang / verticality angle breakdown (excluding outer box trim caps!)
+    const pos = mesh.pos, nrm = mesh.nrm;
+    const capTol = dx * 0.85;
+    let aTot = 0, aLt45 = 0, aMid = 0, aHi = 0, aVert = 0, aDown = 0, aDownLt45 = 0;
+    for (let t = 0; t < mesh.triCount; t++) {
+      const o = t * 9;
+      const cx_ = (pos[o]+pos[o+3]+pos[o+6])/3;
+      const cy_ = (pos[o+1]+pos[o+4]+pos[o+7])/3;
+      const cz_ = (pos[o+2]+pos[o+5]+pos[o+8])/3;
+      const nx_ = nrm[o], ny_ = nrm[o+1], nz_ = nrm[o+2];
+      const isCap =
+        ((Math.abs(cx_-x0)<capTol || Math.abs(cx_-x1)<capTol) && Math.abs(nx_)>0.94) ||
+        ((Math.abs(cy_-y0)<capTol || Math.abs(cy_-y1)<capTol) && Math.abs(ny_)>0.94) ||
+        ((Math.abs(cz_-z0)<capTol || Math.abs(cz_-z1)<capTol) && Math.abs(nz_)>0.94);
+      if (isCap) continue;
+      const ux = pos[o+3]-pos[o], uy = pos[o+4]-pos[o+1], uz = pos[o+5]-pos[o+2];
+      const vx = pos[o+6]-pos[o], vy = pos[o+7]-pos[o+1], vz = pos[o+8]-pos[o+2];
+      const area = 0.5 * Math.hypot(uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx);
+      const beta = Math.acos(Math.min(1, Math.abs(nz_))) * 57.29578;
+      aTot += area;
+      if (beta < 45) aLt45 += area;
+      else if (beta < 75) aMid += area;
+      else aHi += area;
+      if (beta >= 85) aVert += area;
+      if (nz_ < -0.02) {
+        aDown += area;
+        if (beta < 45) aDownLt45 += area;
+      }
+    }
+
+    // Normalize positions into [-1, 1] for display while preserving real mm coords for STL export!
+    const cx0 = 0.5*(x0+x1), cy0 = 0.5*(y0+y1), cz0 = 0.5*(z0+z1);
+    const scale = Math.max(x1-x0, y1-y0, z1-z0);
+    const dispPos = new Float32Array(pos.length);
+    for (let i = 0; i < pos.length; i += 3) {
+      dispPos[i]   = (pos[i]   - cx0) * (2 / scale);
+      dispPos[i+1] = (pos[i+1] - cy0) * (2 / scale);
+      dispPos[i+2] = (pos[i+2] - cz0) * (2 / scale);
+    }
+
+    const ms = Math.round(performance.now() - t0);
+    return {
+      rawPos: pos, dispPos, nrm, triCount: mesh.triCount,
+      zMin: (z0 - cz0) * (2 / scale), zMax: (z1 - cz0) * (2 / scale),
+      realZMin: z0, realZMax: z1,
+      dims: [+(x1-x0).toFixed(1), +(y1-y0).toFixed(1), +(z1-z0).toFixed(1)],
+      stats: {
+        relDens: +relDens.toFixed(1),
+        lt45: aTot ? +(100*aLt45/aTot).toFixed(1) : 0,
+        mid: aTot ? +(100*aMid/aTot).toFixed(1) : 0,
+        hi: aTot ? +(100*aHi/aTot).toFixed(1) : 0,
+        vert: aTot ? +(100*aVert/aTot).toFixed(1) : 0,
+        downLt45: aDown ? +(100*aDownLt45/aDown).toFixed(1) : 0,
+        ms
+      }
+    };
+  }
+
+  // ====== Binary STL Export ======
+  function downloadBinarySTL(meshData, filename) {
+    const pos = meshData.rawPos, nrm = meshData.nrm, nT = meshData.triCount;
+    const buf = new ArrayBuffer(84 + nT * 50);
+    const dv = new DataView(buf);
+    const hdr = "TPMS Parametric Studio STL";
+    for (let i = 0; i < hdr.length; i++) dv.setUint8(i, hdr.charCodeAt(i));
+    dv.setUint32(80, nT, true);
+    let off = 84;
+    for (let t = 0; t < nT; t++) {
+      const o = t * 9;
+      dv.setFloat32(off, nrm[o], true); dv.setFloat32(off+4, nrm[o+1], true); dv.setFloat32(off+8, nrm[o+2], true);
+      dv.setFloat32(off+12, pos[o], true); dv.setFloat32(off+16, pos[o+1], true); dv.setFloat32(off+20, pos[o+2], true);
+      dv.setFloat32(off+24, pos[o+3], true); dv.setFloat32(off+28, pos[o+4], true); dv.setFloat32(off+32, pos[o+5], true);
+      dv.setFloat32(off+36, pos[o+6], true); dv.setFloat32(off+40, pos[o+7], true); dv.setFloat32(off+44, pos[o+8], true);
+      dv.setUint16(off+48, 0, true);
+      off += 50;
+    }
+    const blob = new Blob([buf], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Only execute WebGL UI when running in a browser
+  if (typeof document === "undefined") {
+    globalThis.__STUDIO_TEST__ = { buildFieldAndMesh, FAMILIES };
+    return;
+  }
+
+  // ====== WebGL Setup ======
+  const canvas = document.getElementById("gl");
+  const gl = canvas.getContext("webgl", { antialias: true });
+  if (!gl) { alert("Brak wsparcia WebGL."); return; }
+
+  const vsSrc = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    uniform mat4 uMVP;
+    varying vec3 vNrm;
+    varying vec3 vWorldPos;
+    void main() {
+      vWorldPos = aPos;
+      vNrm = aNrm;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+  const fsSrc = `
+    precision mediump float;
+    varying vec3 vNrm;
+    varying vec3 vWorldPos;
+    uniform float uZCut;
+    uniform int uMode;
+    uniform mat3 uViewRot;
+    void main() {
+      if (vWorldPos.z > uZCut) discard;
+      vec3 n = normalize(vNrm);
+      if (!gl_FrontFacing) n = -n;
+      float beta = degrees(acos(clamp(abs(n.z), 0.0, 1.0)));
+      vec3 nv = normalize(uViewRot * n);
+      vec3 l1 = normalize(vec3(0.45, 0.55, 0.70));
+      vec3 l2 = normalize(vec3(-0.6, -0.3, 0.4));
+      float diff = 0.28 + 0.60 * max(dot(nv, l1), 0.0) + 0.24 * max(dot(nv, l2), 0.0);
+      vec3 base;
+      if (uMode == 0) {
+        if (beta < 45.0) base = vec3(0.95, 0.28, 0.26);
+        else if (beta < 75.0) base = vec3(0.22, 0.80, 0.40);
+        else base = vec3(0.28, 0.58, 0.96);
+        if (!gl_FrontFacing) base *= 0.65;
+      } else {
+        base = gl_FrontFacing ? vec3(0.55, 0.72, 0.82) : vec3(0.85, 0.55, 0.28);
+      }
+      float rim = smoothstep(uZCut - 0.035, uZCut, vWorldPos.z);
+      gl_FragColor = vec4(clamp(mix(base * diff, vec3(1.0, 0.92, 0.45), rim * 0.65), 0.0, 1.0), 1.0);
+    }
+  `;
+  function compile(t, s) {
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const aPos = gl.getAttribLocation(prog, "aPos");
+  const aNrm = gl.getAttribLocation(prog, "aNrm");
+  const uMVP = gl.getUniformLocation(prog, "uMVP");
+  const uViewRot = gl.getUniformLocation(prog, "uViewRot");
+  const uZCut = gl.getUniformLocation(prog, "uZCut");
+  const uMode = gl.getUniformLocation(prog, "uMode");
+  const posBuf = gl.createBuffer();
+  const nrmBuf = gl.createBuffer();
+  gl.enable(gl.DEPTH_TEST);
+
+  let meshData = null;
+  let colorMode = 0, isOrtho = false, zCutFrac = 1.0;
+  let yaw = -0.68, pitch = 0.42, dist = 3.1, panX = 0, panY = 0, autoSpin = false, anim = null;
+
+  function rebuild() {
+    const pill = document.getElementById("status-pill");
+    pill.textContent = "Przeliczam siatkę…";
+    meshData = buildFieldAndMesh(curFam, params, gridN);
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, meshData.dispPos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, meshData.nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aNrm);
+    gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+
+    const st = meshData.stats;
+    pill.textContent = `${meshData.triCount.toLocaleString("pl-PL")} trójkątów · ${st.ms} ms`;
+    document.getElementById("stats-grid").innerHTML = `
+      <div class="stat"><span class="k">Gęstość wzgl.</span><span class="v">${st.relDens}%</span></div>
+      <div class="stat"><span class="k">Wymiary [mm]</span><span class="v" style="font-size:11px">${meshData.dims.join("×")}</span></div>
+      <div class="stat"><span class="k">Zwis dół &lt;45°</span><span class="v" style="color:${st.downLt45<5?'#3fb950':(st.downLt45<12?'#d29922':'#f85149')}">${st.downLt45}%</span></div>
+      <div class="stat"><span class="k">Pion 85–90°</span><span class="v" style="color:${st.vert<5?'#3fb950':'#58a6ff'}">${st.vert}%</span></div>
+      <div class="stat"><span class="k">Pasmo 45–75°</span><span class="v" style="color:#3fb950">${st.mid}%</span></div>
+      <div class="stat"><span class="k">Czas generacji</span><span class="v">${st.ms} ms</span></div>
+    `;
+    document.getElementById("angle-bar").innerHTML = `
+      <div class="seg-red" style="width:${st.lt45}%"></div>
+      <div class="seg-green" style="width:${st.mid}%"></div>
+      <div class="seg-blue" style="width:${st.hi}%"></div>
+    `;
+    updateCutLabel();
+  }
+
+  let rebuildTimer = null;
+  function scheduleRebuild() {
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(rebuild, 35);
+  }
+
+  function renderControls() {
+    const f = FAMILIES[curFam];
+    document.getElementById("fam-desc").textContent = f.desc;
+    const box = document.getElementById("param-controls");
+    box.innerHTML = "";
+    for (const c of f.controls) {
+      if (c.type === "toggle") {
+        const wrap = document.createElement("div");
+        const lbl = document.createElement("div");
+        lbl.className = "section-label"; lbl.style.marginBottom = "3px"; lbl.textContent = c.label;
+        wrap.appendChild(lbl);
+        const row = document.createElement("div"); row.className = "btn-row";
+        for (const [val, txt] of c.opts) {
+          const btn = document.createElement("button");
+          btn.className = "ctrl-btn" + (params[c.key] === val ? " active" : "");
+          btn.textContent = txt;
+          btn.onclick = () => { params[c.key] = val; renderControls(); scheduleRebuild(); };
+          row.appendChild(btn);
+        }
+        wrap.appendChild(row);
+        box.appendChild(wrap);
+      } else {
+        const wrap = document.createElement("div"); wrap.className = "slider-row";
+        const lbl = document.createElement("label");
+        const bEl = document.createElement("b"); bEl.textContent = c.fmt(params[c.key]);
+        const sEl = document.createElement("span"); sEl.textContent = c.label;
+        lbl.appendChild(sEl); lbl.appendChild(bEl);
+        const inp = document.createElement("input");
+        inp.type = "range"; inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = params[c.key];
+        inp.oninput = () => {
+          params[c.key] = parseFloat(inp.value);
+          bEl.textContent = c.fmt(params[c.key]);
+          scheduleRebuild();
+        };
+        wrap.appendChild(lbl); wrap.appendChild(inp);
+        box.appendChild(wrap);
+      }
+    }
+  }
+
+  function updateCutLabel() {
+    if (!meshData) return;
+    const zR = meshData.realZMin + zCutFrac * (meshData.realZMax - meshData.realZMin);
+    document.getElementById("zcut-val").textContent = `${Math.round(zCutFrac*100)}% (${zR.toFixed(1)} mm)`;
+  }
+
+  document.querySelectorAll(".fam-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".fam-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curFam = btn.dataset.fam;
+      params = { ...FAMILIES[curFam].defaults };
+      renderControls();
+      rebuild();
+    };
+  });
+
+  document.getElementById("res-fast").onclick = () => {
+    gridN = 34; document.getElementById("res-fast").classList.add("active");
+    document.getElementById("res-high").classList.remove("active"); rebuild();
+  };
+  document.getElementById("res-high").onclick = () => {
+    gridN = 48; document.getElementById("res-high").classList.add("active");
+    document.getElementById("res-fast").classList.remove("active"); rebuild();
+  };
+  document.getElementById("btn-export-stl").onclick = () => {
+    if (!meshData) return;
+    downloadBinarySTL(meshData, `${curFam}_custom.stl`);
+  };
+  document.getElementById("mode-angle").onclick = () => {
+    colorMode = 0; document.getElementById("mode-angle").classList.add("active");
+    document.getElementById("mode-shade").classList.remove("active");
+  };
+  document.getElementById("mode-shade").onclick = () => {
+    colorMode = 1; document.getElementById("mode-shade").classList.add("active");
+    document.getElementById("mode-angle").classList.remove("active");
+  };
+  document.getElementById("proj-persp").onclick = () => {
+    isOrtho = false; document.getElementById("proj-persp").classList.add("active");
+    document.getElementById("proj-ortho").classList.remove("active");
+  };
+  document.getElementById("proj-ortho").onclick = () => {
+    isOrtho = true; document.getElementById("proj-ortho").classList.add("active");
+    document.getElementById("proj-persp").classList.remove("active");
+  };
+  document.getElementById("zcut").oninput = e => { zCutFrac = e.target.value / 100; updateCutLabel(); };
+  document.getElementById("btn-reset").onclick = () => {
+    anim = null; yaw = -0.68; pitch = 0.42; dist = 3.1; panX = 0; panY = 0;
+    zCutFrac = 1.0; document.getElementById("zcut").value = 100; updateCutLabel();
+  };
+  document.getElementById("btn-spin").onclick = e => {
+    autoSpin = !autoSpin; e.target.textContent = `Auto-obrót: ${autoSpin ? "WŁ" : "WYŁ"}`;
+  };
+
+  // ---- ViewCube + Camera Matrices ----
+  function getRotRows(y, p) {
+    const cy = Math.cos(y), sy = Math.sin(y), tx = p - Math.PI / 2, cx = Math.cos(tx), sx = Math.sin(tx);
+    return [cy, -sy, 0, cx*sy, cx*cy, -sx, sx*sy, sx*cy, cx];
+  }
+  function mat4Persp(fov, asp, n, f) {
+    const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f);
+    return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
+  }
+  function mat4Ortho(hw, hh, n, f) {
+    const nf = 1 / (n - f);
+    return new Float32Array([1/hw,0,0,0, 0,1/hh,0,0, 0,0,2*nf,0, 0,0,(f+n)*nf,1]);
+  }
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c=0;c<4;c++) for (let r=0;r<4;r++)
+      o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];
+    return o;
+  }
+
+  const vcCanvas = document.getElementById("viewcube"), vcCtx = vcCanvas.getContext("2d"), vcLabel = document.getElementById("viewcube-label");
+  const CUBE_FACES = [
+    { name:"PRZÓD", n:[0,-1,0], u:[1,0,0], v:[0,0,1] },
+    { name:"TYŁ",   n:[0,1,0],  u:[-1,0,0],v:[0,0,1] },
+    { name:"PRAWO", n:[1,0,0],  u:[0,1,0], v:[0,0,1] },
+    { name:"LEWO",  n:[-1,0,0], u:[0,-1,0],v:[0,0,1] },
+    { name:"GÓRA",  n:[0,0,1],  u:[1,0,0], v:[0,1,0] },
+    { name:"DÓŁ",   n:[0,0,-1], u:[1,0,0], v:[0,-1,0] },
+  ];
+  const dirLabel = v => {
+    const p=[]; if(v[2]>0.5)p.push("GÓRA"); else if(v[2]<-0.5)p.push("DÓŁ");
+    if(v[1]<-0.5)p.push("PRZÓD"); else if(v[1]>0.5)p.push("TYŁ");
+    if(v[0]>0.5)p.push("PRAWO"); else if(v[0]<-0.5)p.push("LEWO");
+    return (p.length===3?"IZO ":"")+p.join("–");
+  };
+  let vcMouse={x:-1,y:-1,inside:false}, vcHov=null, vcZones=[];
+  function ptInQuad(px,py,q){
+    let pos=0,neg=0;
+    for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=(b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]); if(c>=0)pos++; if(c<=0)neg++;}
+    return pos===4||neg===4;
+  }
+  function drawVC(R){
+    const W=vcCanvas.width, H=vcCanvas.height; vcCtx.clearRect(0,0,W,H);
+    const sc=80, cx=W/2, cy=H/2;
+    const proj=p=>{const rx=R[0]*p[0]+R[1]*p[1]+R[2]*p[2], ry=R[3]*p[0]+R[4]*p[1]+R[5]*p[2], rz=R[6]*p[0]+R[7]*p[1]+R[8]*p[2]; const f=4.6/(4.6-rz); return [cx+rx*sc*f, cy-ry*sc*f];};
+    const fs=CUBE_FACES.map(f=>({f, nz:R[6]*f.n[0]+R[7]*f.n[1]+R[8]*f.n[2]})).filter(x=>x.nz>0.02).sort((a,b)=>a.nz-b.nz);
+    const ed=[-1,-0.46,0.46,1]; vcZones=[];
+    for(const it of fs){
+      const f=it.f, sh=Math.round(34+34*it.nz);
+      const fc=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([su,sv])=>proj([f.n[0]+su*f.u[0]+sv*f.v[0],f.n[1]+su*f.u[1]+sv*f.v[1],f.n[2]+su*f.u[2]+sv*f.v[2]]));
+      vcCtx.beginPath(); vcCtx.moveTo(fc[0][0],fc[0][1]); for(let i=1;i<4;i++)vcCtx.lineTo(fc[i][0],fc[i][1]); vcCtx.closePath();
+      vcCtx.fillStyle=`rgb(${sh},${sh+8},${sh+18})`; vcCtx.fill(); vcCtx.strokeStyle="#485463"; vcCtx.lineWidth=2.2; vcCtx.stroke();
+      for(let iu=0;iu<3;iu++)for(let iv=0;iv<3;iv++){
+        const u0=ed[iu],u1=ed[iu+1],v0=ed[iv],v1=ed[iv+1];
+        const q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([su,sv])=>proj([f.n[0]+su*f.u[0]+sv*f.v[0],f.n[1]+su*f.u[1]+sv*f.v[1],f.n[2]+su*f.u[2]+sv*f.v[2]]));
+        const tgt=[f.n[0]+(iu-1)*f.u[0]+(iv-1)*f.v[0], f.n[1]+(iu-1)*f.u[1]+(iv-1)*f.v[1], f.n[2]+(iu-1)*f.u[2]+(iv-1)*f.v[2]];
+        vcZones.push({q,tgt,label:dirLabel(tgt)});
+      }
+      const pc=proj(f.n);
+      vcCtx.save(); vcCtx.translate(pc[0],pc[1]); vcCtx.fillStyle="#e6edf3";
+      vcCtx.font=`bold ${Math.round(14+6*it.nz)}px -apple-system,Segoe UI,sans-serif`;
+      vcCtx.textAlign="center"; vcCtx.textBaseline="middle"; vcCtx.globalAlpha=Math.max(0.25,Math.min(1,(it.nz-0.12)*1.4));
+      vcCtx.fillText(f.name,0,0); vcCtx.restore();
+    }
+    vcHov=null;
+    if(vcMouse.inside){for(let i=vcZones.length-1;i>=0;i--)if(ptInQuad(vcMouse.x,vcMouse.y,vcZones[i].q)){vcHov=vcZones[i];break;}}
+    if(vcHov){
+      const q=vcHov.q; vcCtx.beginPath(); vcCtx.moveTo(q[0][0],q[0][1]); for(let i=1;i<4;i++)vcCtx.lineTo(q[i][0],q[i][1]); vcCtx.closePath();
+      vcCtx.fillStyle="rgba(63,185,80,0.42)"; vcCtx.fill(); vcCtx.strokeStyle="#3fb950"; vcCtx.lineWidth=2; vcCtx.stroke();
+      vcLabel.textContent=vcHov.label;
+    } else vcLabel.textContent="Kliknij ścianę / krawędź / róg";
+  }
+  vcCanvas.addEventListener("mousemove",e=>{const r=vcCanvas.getBoundingClientRect(); vcMouse.x=(e.clientX-r.left)*(vcCanvas.width/r.width); vcMouse.y=(e.clientY-r.top)*(vcCanvas.height/r.height); vcMouse.inside=true;});
+  vcCanvas.addEventListener("mouseleave",()=>{vcMouse.inside=false; vcHov=null;});
+  vcCanvas.addEventListener("click",()=>{
+    if(!vcHov) return;
+    const v=vcHov.tgt, len=Math.hypot(v[0],v[1],v[2]), vx=v[0]/len, vy=v[1]/len, vz=v[2]/len;
+    const tp=Math.max(-1.55,Math.min(1.55,Math.asin(Math.max(-1,Math.min(1,vz)))));
+    let ty=Math.hypot(vx,vy)>0.01?Math.atan2(-vx,-vy):yaw;
+    let dy=ty-yaw; while(dy>Math.PI)dy-=2*Math.PI; while(dy<-Math.PI)dy+=2*Math.PI;
+    autoSpin=false; document.getElementById("btn-spin").textContent="Auto-obrót: WYŁ";
+    anim={sy:yaw,ey:yaw+dy,sp:pitch,ep:tp,t0:performance.now(),dur:260};
+  });
+
+  let drag=false, panM=false, lx=0, ly=0;
+  canvas.addEventListener("contextmenu",e=>e.preventDefault());
+  canvas.addEventListener("mousedown",e=>{anim=null;drag=true;panM=(e.button===2||e.shiftKey);lx=e.clientX;ly=e.clientY;});
+  window.addEventListener("mouseup",()=>drag=false);
+  window.addEventListener("mousemove",e=>{
+    if(!drag)return; const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+    if(panM){panX+=dx*0.004*dist; panY-=dy*0.004*dist;} else {yaw+=dx*0.009; pitch=Math.max(-1.55,Math.min(1.55,pitch+dy*0.009));}
+  });
+  canvas.addEventListener("wheel",e=>{e.preventDefault(); dist=Math.max(0.9,Math.min(8,dist*(e.deltaY>0?1.1:0.9)));},{passive:false});
+
+  function render(now){
+    if(anim){const t=Math.min(1,(now-anim.t0)/anim.dur), e=1-Math.pow(1-t,3); yaw=anim.sy+(anim.ey-anim.sy)*e; pitch=anim.sp+(anim.ep-anim.sp)*e; if(t>=1)anim=null;}
+    else if(autoSpin) yaw+=0.008;
+    const dpr=Math.min(window.devicePixelRatio||1,2), w=Math.floor(canvas.clientWidth*dpr), h=Math.floor(canvas.clientHeight*dpr);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    gl.viewport(0,0,w,h); gl.clearColor(0.055,0.070,0.095,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const R=getRotRows(yaw,pitch); drawVC(R);
+    if(meshData && meshData.triCount>0){
+      const asp=w/Math.max(h,1), fov=Math.PI/4.2;
+      const P=isOrtho?mat4Ortho(dist*Math.tan(fov/2)*asp,dist*Math.tan(fov/2),-12,24):mat4Persp(fov,asp,0.1,30);
+      const MV=new Float32Array([R[0],R[3],R[6],0, R[1],R[4],R[7],0, R[2],R[5],R[8],0, panX,panY,-dist,1]);
+      gl.uniformMatrix4fv(uMVP,false,mat4Mul(P,MV));
+      gl.uniformMatrix3fv(uViewRot,false,new Float32Array([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]));
+      gl.uniform1f(uZCut, meshData.zMin + zCutFrac*(meshData.zMax-meshData.zMin) + 0.001);
+      gl.uniform1i(uMode, colorMode);
+      gl.drawArrays(gl.TRIANGLES,0,meshData.triCount*3);
+    }
+    requestAnimationFrame(render);
+  }
+
+  renderControls();
+  rebuild();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

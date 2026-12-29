@@ -95,8 +95,8 @@ def pack_mesh_b64(stl_path: str, max_tris: int = 55000):
 def main():
     with open(os.path.join(PROTO_DIR, "sheet_stats.json"), "r", encoding="utf-8") as f:
         sheet_stats = {s["name"]: s for s in json.load(f)}
-    with open(os.path.join(PROTO_DIR, "chiral_x_stats.json"), "r", encoding="utf-8") as f:
-        cx_stats = json.load(f)
+    with open(os.path.join(PROTO_DIR, "chiral_lattices_stats.json"), "r", encoding="utf-8") as f:
+        chiral_stats = {s["name"]: s for s in json.load(f)}
 
     catalog = [
         (
@@ -115,17 +115,24 @@ def main():
         ),
         (
             "03_sheet_gothic_tpms",
-            "03 · Gotycki Diament TPMS",
-            "FDM / SLM · Sheet",
-            "Otwartokanałowy Schwarz-D rozciągnięty w Z (×1.8) z zaostrzonymi łukami gotyckimi ∧ zamiast okrągłych ∩ — próba „prawdziwego” samonośnego TPMS.",
+            "03 · Ostry Gotycki Diament TPMS",
+            "FDM / SLM · Sheet · 2 labirynty",
+            "Trójkątny Schwarz-D (k=0.998, Z×2.2): ostre daszki ∧ zamiast okrągłych łuków, 2 w pełni niezależne labirynty 50%/50% i ponad 2× mniej ścian pionowych niż L1 Voronoi (~15% zamiast ~35%).",
             sheet_stats["03_sheet_gothic_tpms"],
         ),
         (
             "04_lattice_chiral_x_diamond",
-            "04 · Chiral X-Lattice v2 (◇)",
+            "04 · Chiral X-Lattice v3 (◇, czysty)",
             "SLM / SLA / SLS · Lattice",
-            "Poprawiona wersja Twojego tpms_X: rozciągnięcie Z ×1.5 (oś ≥46.7°), przekrój romb ◇ z zaokrągleniem (bez pionowych boków i brzucha) oraz pary prawo/lewoskrętne.",
-            cx_stats,
+            "Naprawiona 1-bryłowa siatka SDF z gładkimi węzłami smin (zero błędów geometrii!). Rozciągnięcie Z ×1.67, przekrój romb ◇ z zaokrągleniem oraz pary prawo/lewoskrętne.",
+            chiral_stats["04_lattice_chiral_x_diamond"],
+        ),
+        (
+            "05_lattice_chiral_woven_diamond",
+            "05 · Chiral Woven ◇ (przewlekany)",
+            "SLM / SLA / SLS · Lattice",
+            "Rdzeń Chiral X + przewlekane łuki zewnętrzne z realnym luzem powietrznym w połowie rozpiętości (łączenie tylko w narożnikach = 2× dłuższa droga ugięcia i progresywne utwardzanie przez samokontakt!).",
+            chiral_stats["05_lattice_chiral_woven_diamond"],
         ),
     ]
 
