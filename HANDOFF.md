@@ -86,3 +86,51 @@ Zaprojektowanie i zoptymalizowanie w 100% samonośnego metamateriału wypełnien
 
 ### Paste prompt
 > Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-29) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: omówienia mojego wyboru 1–2 faworytów po obejrzeniu viewer/lattice_viewer.html i dopracowania ich parametrów pod PETG (FDM) oraz metal SLM.
+
+---
+
+## 2026-12-29 16:53
+
+### For the next agent
+Read this file first — **only the latest dated section** is current. Older sections are history. Then skim the files in **Read next**. Do not re-litigate closed decisions. Continue from **Next**.
+
+### Goal
+Dokończenie fazy doboru i parametryzacji w 100% samonośnych, wysoce sprężystych i udaroodpornych struktur wypełnienia 3D dla **PETG (FDM)** i **metalu SLM** (bez mostków `<45°`, minimalizacja pionu `90°`, płaski początek krzywej $\sigma(\varepsilon)$) oraz przejście do generowania produkcyjnych próbek STL/STEP i weryfikacji FEA.
+
+### Closed decisions
+- **Zatwierdzone parametry 4 obecnych rodzin (Michał uznał je za wystarczająco dopracowane na tym etapie):**
+  1. **OGD v2 (`Sheet` i `Skeletal`):** 2-członowy przekątny Schwarz-D $C_k(x-y)S_k(z)+S_k(x+y)C_k(z)$, **`2×2`, `α_z = 1.50×`, `k = 1.00`, `gothic = 0.00`, `thick = 2.7 mm`** (2 niezależne otwarte labirynty `50/50`). *(Uwaga: w `parametric_studio.html` zapisać te zaktualizowane defaults z ostatniego zrzutu — obecnie w pliku są jeszcze `α_z=1.75, gothic=0.55, thick=3.0`.)*
+  2. **Voronoi D1/D2 — WYŁĄCZNIE `Skeletal`** (`Sheet` odrzucony przez Michała!): baza **`Pręty D1/D2`**, metryka **`L2 (gładka)`**, **`wz = 0.80`, `α_z = 1.75×`, `thick = 3.0 mm`**. *(Zaktualizować defaults w `parametric_studio.html`, gdzie jeszcze jest `Sheet` + `Stożek`.)*
+  3. **Chiral X:** `Romb ◇`, `2×2` przeciwbieżne, **`α_z = 1.50×`, `swirl = 4.2 mm`, `w = 2.5 mm`, `h = 2.8 mm`, `smin = 1.6 mm`**.
+  4. **Chiral Woven (Faworyt #1 Michała — „woven całkowicie wymiata”):** prawdziwa topologia z naprawionego `input/tpms_Woven.step` (`142 KB`, 36 czystych łuków toroidalnych — 4 łuki na komórkę omijające środek **bez węzła centralnego**, 2× dłuższa swobodna droga ugięcia). Zapisane parametry: `Romb ◇`, `2×2` przeciwbieżne, **`α_z = 1.50×`, `bow = 10.0 mm`, `w = 2.5 mm`, `h = 2.8 mm`**.
+- **Odkryty nowy kandydat TPMS (#1 w benchmarku 12 rodzin): Oktaedryczny / Ostry Schwarz-P (`Tri-Schwarz-P`: $T(x)+T(y)+T(z)=0$, orientacja `[001]`)** — bez rozciągania (`α_z = 1.00`) 100% faset ma `54.7°`, a przy lekkim `α_z = 1.20` osiąga **`91.8%` (`Sheet`) / `95.9%` (`Skeletal`) w `45–75°`**, tylko **`0.8–1.4%` pionu `85–90°`**, **`0.9–3.5%` zwisów `<45°`** (`p5 = 50.0°`) i **2 niezależne labirynty `50/50`**!
+- **Odrzucone kierunki TPMS (przetestowane numerycznie, nie wracać):** obrócony `[111]` `Tri-P` (`16.2%` poziomych sufitów `0°`), `Tri-I-WP`, `Tri-Split-P`, `Tri-FRD`, `Tri-Lidinoid`, `Tri-Neovius [111]`, `Twisted Tri-P`.
+
+### Done
+- Zaktualizowano `viewer/lattice_viewer.html` o przełącznik **Perspektywa / Ortogonalny** oraz interaktywny **ViewCube** (`3×3` strefy na ścianach/krawędziach/narożnikach) i dodano 5. model (`viewer_data.js`, `10.38 MB`).
+- Zbudowano 100% offline **Parametryczne Studio 3D** (`viewer/parametric_studio.html`) z przeliczaniem Marching Tetrahedra na żywo w JS, suwakami parametrów, `ViewCube`, rzutem ortogonalnym, mapą kątów, suwakiem cięcia Z oraz przyciskiem **`⬇ Pobierz aktualny STL`**.
+- Naprawiono `Chiral X` (`04`) i zbudowano czysty 1-bryłowy SDF (`src/generate_chiral_lattices.py`, `watertight = True`, `components = 1`).
+- Zbadano naprawiony `input/tpms_Woven.step` (`142 KB`, 36 czystych łuków `TORUS` `R=56 mm, r=3.75 mm`, otwór centralny `Ø 16.5 mm`, zero węzła centralnego) i odwzorowano dokładnie tę topologię w `Chiral Woven` w `parametric_studio.html`.
+- Przebudowano `OGD` na 2-członowy przekątny Schwarz-D (spadek zwisów `<45°` z `9.7%` → `4.5%`, `p5 = 46.5°`) i `Voronoi` na `Pręty D1/D2` (usunięcie poziomych czerwonych poprzeczek; `d<45° = 3.9%`, `p5 = 47.7°`).
+- Przeprowadzono benchmark numeryczny 12 nowych rodzin TPMS — wyłoniono **faworyta `Tri-Schwarz-P`** (plus opcjonalnie `Tri-Gyroid` i `Tri-Fischer-Koch S`).
+
+### Next
+- Potwierdzić z Michałem dodanie **`Tri-Schwarz-P`** (oraz opcjonalnie **`Tri-Gyroid`**) jako nowych zakładek z suwakami do `viewer/parametric_studio.html`.
+- Zaktualizować w `viewer/parametric_studio.html` zapisane domyślne presety z ostatnich zrzutów Michała:
+  - `OGD`: `az = 1.50`, `k = 1.00`, `gothic = 0.00`, `thick = 2.7`
+  - `Voronoi D1/D2`: `base = "struts"`, `metric = "l2"`, `mode = "skel"`, `wz = 0.80`, `az = 1.75`, `thick = 3.0` (usunąć lub ukryć nielubiany `Sheet` jeśli Michał potwierdzi)
+- Przejść do generowania produkcyjnych próbek testowych wysokiej rozdzielczości (`.STL`/`.STEP`) dla faworytów (**`Chiral Woven`**, **`Tri-Schwarz-P`**, **`OGD v2`**, **`Voronoi Skeletal`**) wyskalowanych pod realne PETG (dysza `0.4 mm`) i metal SLM, oraz uruchomić porównawcze testy ugięcia/naprężeń w FEA (CalculiX).
+
+### Read next
+- `viewer/parametric_studio.html` — interaktywne studio 3D z suwakami (główne narzędzie pracy).
+- `input/tpms_Woven.step` — naprawiony referencyjny model Michała (36 łuków toroidalnych bez węzła centralnego).
+- `src/generate_sheet_prototypes.py` i `src/generate_chiral_lattices.py` — generatory wysokiej rozdzielczości (Python + NumPy + Marching Tetrahedra).
+- `output/prototypes/03_ogd_v2_diamond_preview.png`, `06_strut_voronoi_diamond_preview.png`, `05_preview.png` — podglądy kontrolne.
+
+### Git
+- Branch: `master`
+- Last commit: `1a4a7ad Add parametric 3D studio, OGD v2, Strut-Voronoi, clean Chiral X/Woven, and fixed tpms_Woven` (kolejny commit dopisuje ten wpis w `HANDOFF.md`)
+- Remote: pushed `https://github.com/ZwinnySerwis/tpms-lattice-infill`
+
+### Paste prompt
+> Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-29 16:53) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: dodania Tri-Schwarz-P (i opcjonalnie Tri-Gyroid) do viewer/parametric_studio.html, zapisania zaktualizowanych presetów OGD i Voronoi Skeletal oraz przejścia do próbek pod PETG i SLM.
