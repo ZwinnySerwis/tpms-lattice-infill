@@ -191,3 +191,53 @@ Dokończenie dostrajania w 100% samonośnych, sprężystych i udaroodpornych str
 
 ### Paste prompt
 > Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-30) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: przeglądu poprawionych wzorów w viewer/parametric_studio.html (Gyroid, F-KS, Chiral Woven 3×3, Ostry Schwarz-P, baseplate 4 mm) i przygotowania finalnych próbek STL pod druk testowy PETG/SLM oraz ewentualne porównanie FEA.
+
+
+---
+
+## 2026-12-30 18:11
+
+### For the next agent
+Read this file first — **only the latest dated section** is current. Older sections are history. Then skim the files in **Read next**. Do not re-litigate closed decisions. Continue from **Next**.
+
+### Goal
+Walidacja i porównanie w 100% samonośnych, wysoce sprężystych i udaroodpornych struktur wypełnienia 3D (`40×40×40 mm`, opcjonalnie `+4 mm` baseplate → `40×40×44 mm`) dla **PETG (FDM)** i **metalu SLM** — przejście z etapu projektowania geometrii w `viewer/parametric_studio.html` do prawdziwych symulacji FEA (jednoosiowe ściskanie: moduł efektywny $E^*$, koncentracja naprężeń von Misesa $\sigma_{\max}/\sigma_{\text{nom}}$, energia sprężysta $U_{el}$) i produkcyjnych próbek testowych.
+
+### Closed decisions
+- **13 rodzin parametrycznych w `viewer/parametric_studio.html`** w ujednoliconej, profesjonalnej nomenklaturze (klucze wewnętrzne i zapisane `localStorage` defaults zachowane):
+  - *Główne struktury (9):* `tri_p` (*Schwarz-P Faceted (Tri-P)*), `ogd` (*Schwarz-D Faceted (Diagonal)*), `l1` (*Diamond Voronoi (D1/D2)*), `chiral_woven` (*Chiral Woven Lattice*), `chiral_x` (*Chiral X-Lattice*), `anti_chiral_111` (*3D Anti-Chiral [111]*), `miura_sheet` (*Miura-Ori Cellular Sheet*), `arch_coil` (*Biconical Archimedean Coil*), `arch_sheet` (*Tiled Archimedean Helicoid*).
+  - *Pozostałe / eksperymentalne (4):* `atc_3d` (*3D Anti-Tetrachiral (3ATC)*), `tri_gyroid` (*Schoen Gyroid Anisotropic*), `tri_fks` (*Fischer-Koch S Anisotropic*), `iwp` (*Schoen I-WP [111]/[001]* — tymczasowo pod klienta, oznaczony `TEMP-CLIENT` w kodzie do późniejszego wykomentowania).
+- **Wypalone domyślne presety (nie cofać):** m.in. `tri_p` (`az=1.25, k=0.4, thick=1.6, cells=3`), `ogd` (`az=1.35, k=1, gothic=0, thick=1.8, cells=2`), `l1` (`struts, l2, skel, cells=2, wz=0.8, az=1.7, thick=2.8`), `chiral_woven` (`az=1.5, bow=24, w=1.6, h=1.6, diamond, cells=2`), `chiral_x` (`az=1.5, swirl=10.5, w=1.6, h=1.6, smin=1, diamond, cells=2`), `anti_chiral_111` (`diamond, cells=3, az=1.5, bow=23, w=2, h=2, smin=0.3`), `atc_3d` (`111, self, cells=3, az=1.35, ePct=17, w=2, fillet=0, shiftZ=45`), `iwp` (`111, skel_wp, cells=3, az=1.85, k=0, gothic=0, thick=1.6`).
+- **UI i eksport:** domyślna szerokość panelu `510px`, rozdzielczość podglądu domyślnie **Wysoka (`80³`)**, rozwijana lista `<select id="fam-select">`, wzór matematyczny w opisie podstawia bieżące wartości parametrów na żywo, 100% offline (zero CDN/fetch), favicon SVG, GitHub Pages live pod `https://zwinnyserwis.github.io/tpms-lattice-infill/` (`index.html` → `viewer/parametric_studio.html`).
+- **Pop-up eksportu (`#export-modal`):** (1) `Czysty STL` (`128³`), (2) `Wygładzony STL` (`128³` + 3-pass Taubin bez kurczenia z pinowaniem granic), (3) `STEP (B-Rep)` generujący samodzielny skrypt `build123d` dla 5 rodzin kratownicowych (`BREP_FAMS`: `chiral_woven`, `chiral_x`, `anti_chiral_111`, `atc_3d`, `arch_coil`). Podgląd pozostaje na `48³`/`80³`.
+- **Automatyczny pruner wysp (Union-Find na siatce trójkątów):** `float = 0(0)` dla wszystkich 13 rodzin, trybów i rozdzielczości.
+- **Zasada symulacji (`STRICT_REAL_SOLVE = True`):** żadnych udawanych/przybliżonych solverów w Pythonie — wyłącznie prawdziwe FEA (`CalculiX + Gmsh` albo komercyjny solver). Stan audytu maszyny: `build123d 0.12.0`, `cadquery-ocp 7.9.3.1.1`, `trimesh 5.1.1`, `manifold3d 3.5.4`, `scipy`, `numpy` działają w `C:\Users\Kleszcz\.gemini\antigravity\plugin_data\cad\venv\Scripts\python.exe`; **`Gmsh` i `CalculiX (ccx)` NIE są jeszcze zainstalowane**; brak aktywnego komercyjnego mostka FEA (`pywin32` brak dla SolidWorks COM, brak lokalnych gotowych solverów w `cae_bim_id`).
+
+### Done
+- Opublikowano na GitHub Pages (`index.html` + favicon + `viewer/parametric_studio.html`) wraz z: `3ATC` (analityczne O(1), przełącznik `Samonośne / Pełne węzły`, `shiftZ`), `3D Anti-Chiral [111]`, tymczasowym `Schoen I-WP`, naprawą przeciętych węzłów brzegowych w `Chiral X/Woven` (bufor Z + margines XY), prunerem floating bodies, rozwiniętymi żywymi wzorami i modalem eksportu `128³` / Taubin / `STEP (B-Rep)`.
+- Przeskanowano klasyczne TPMS (`Lidinoid`, `Split-P`, obrócone `[111]`/`[110]` `Gyroid`, `F-KS`, `Diamond`) — wszystkie słabsze pod kątem maks. pola czerwonych mostków i wysp od `Tri-P`/`Schwarz-D`.
+- Zaimplementowano 3 nowe wysokosprężyste rodziny w `viewer/parametric_studio.html`:
+  - `miura_sheet` (*Miura-Ori Cellular Sheet*): `80³` → `23.4%` dens, `1.4%` zwis `<45°`, `85.7%` w `45–75°`, `3.9%` pion, `comps=1, float=0`; na ustawieniu Michała (`3×3, γ=1.0, k=1.0`) `2.9%` zwis, `87.6%` zielone, `0.9%` pion.
+  - `arch_coil` (*Biconical Archimedean Coil*): łukowa parametryzacja stałego kąta `51.4°`, ramię `44.9 mm` w komórce `17.6 mm`; `80³` → `11.5%` dens, `3.1%` zwis, `88.3%` zielone, `2.7%` pion, `comps=1, float=0`; zweryfikowany skrypt B-Rep w `build123d` (`50` brył, `15.99 MB`, dokładny bbox `40×40×40`).
+  - `arch_sheet` (*Tiled Archimedean Helicoid*): przeciwbieżna mozaika stożkowa z ciągłością fazy; `80³` dom. → `28.1%` dens, `6.9%` zwis, `86.8%` zielone, `1.0%` pion (przy `turnsR=2.0, β=9.0` ze screenu Michała zwis rośnie do `15.1%`).
+- Ujednolicono wszystkie 13 nazw struktur w `<select id="fam-select">` i `FAMILIES.*.desc.title` oraz zweryfikowano czystość pliku (`node --check`, `13/13` kluczy, zero zewnętrznych URL/fetch).
+- Przeprowadzono audyt gotowości solverów FEA (`gemcad_status`, `os_cad_capabilities_audit`) i przedstawiono Michałowi dwie realne ścieżki symulacji (A: instalacja `Gmsh + CalculiX ccx`, B: lokalny komercyjny solver FEA).
+
+### Next
+- Uzyskać decyzję Michała w sprawie ścieżki symulacji FEA:
+  - **Opcja A:** zainstalować `Gmsh + CalculiX (ccx)` i uruchomić zautomatyzowany benchmark jednoosiowego ściskania (`calculix_gmsh_run_fea` + podgląd 3D von Mises w `CAD Viewport`) dla **PETG** ($E=2100\text{ MPa}, \nu=0.38, \sigma_y=48\text{ MPa}$) i/lub metalu **SLM**.
+  - **Opcja B:** podpiąć lokalny komercyjny pakiet FEA (np. SolidWorks Simulation / ANSYS / COMSOL) lub wyeksportować spójny pakiet próbek `STEP`/`STL` pod identyczne warunki brzegowe.
+- Porównać na twardych wynikach FEA (wyrównana gęstość względna) faworytów: `Biconical Archimedean Coil`, `Tiled Archimedean Helicoid`, `Miura-Ori Cellular Sheet`, `Chiral Woven Lattice`, `Schwarz-P Faceted`, `Schwarz-D Faceted` i `3ATC` (oraz `3D Anti-Chiral [111]`) — wyznaczyć $E^*$, $\sigma_{\max}/\sigma_{\text{nom}}$ i pojemność energii sprężystej $U_{el}$.
+- Na podstawie wyników FEA wybrać 2–3 finalne geometrie do druku testowego (PETG FDM i metal SLM) oraz wykomentować `iwp` (`TEMP-CLIENT`), gdy testy dla klienta się skończą.
+
+### Read next
+- `viewer/parametric_studio.html` — kompletne studio parametryczne offline (13 rodzin, eksport `128³`/Taubin/`build123d STEP`, pruner wysp, wypalone defaults).
+- `index.html` — przekierowanie dla GitHub Pages (`https://zwinnyserwis.github.io/tpms-lattice-infill/`).
+
+### Git
+- Branch: `master`
+- Last commit: `a045076 Add Miura-Ori, Biconical Archimedean Coil, Tiled Archimedean Helicoid, and unify 13 structure names` (kolejny commit dopisuje ten wpis w `HANDOFF.md`)
+- Remote: pushed `https://github.com/ZwinnySerwis/tpms-lattice-infill`
+
+### Paste prompt
+> Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-30 18:11) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: wyboru ścieżki symulacji FEA (A: instalacja Gmsh + CalculiX ccx vs B: lokalny solver komercyjny) i przeprowadzenia porównawczego testu jednoosiowego ściskania struktur Archimedesa, Miura-Ori, Chiral Woven, Schwarz-P/D i 3ATC pod kątem sprężystości i koncentracji naprężeń.
