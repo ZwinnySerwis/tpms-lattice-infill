@@ -389,8 +389,8 @@
       <div class="ctrl-card">
         <div class="section-label">Rozdzielczość</div>
         <div class="btn-row">
-          <button class="ctrl-btn active" id="res-fast">Szybka (48³)</button>
-          <button class="ctrl-btn" id="res-high">Wysoka (80³)</button>
+          <button class="ctrl-btn" id="res-fast">Szybka (48³)</button>
+          <button class="ctrl-btn active" id="res-high">Wysoka (80³)</button>
         </div>
       </div>
       <div class="ctrl-card">
@@ -894,7 +894,7 @@
 
   let curFam = "tri_p";
   let params = getFamilyDefaults(curFam);
-  let gridN = 48;
+  let gridN = 80;
   let useBaseplate = false;
 
   // ====== Precompute Diamond Nodes & Strut Edges for Voronoi D1/D2 ======
@@ -1492,9 +1492,101 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // Live formula formatter reflecting all current parameter values identically to buildFieldAndMesh
+  function formatLiveFormula(fam, p, baseplate) {
+    const BOX = 40.0;
+    const nc = p.cells | 0;
+    const Lxy = BOX / nc;
+    const kx = 2 * Math.PI / Lxy;
+    const kz = kx / p.az;
+    const dom = baseplate
+      ? "X,Y∈[−20,20], Z∈[4,44] + baseplate Z∈[0,4] mm"
+      : "X,Y∈[−20,20], Z∈[0,40] mm";
+
+    if (fam === "tri_p" || fam === "ogd" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "l1") {
+      const halfT = 0.5 * p.thick;
+      const skelLim = 0.5 - (p.thick - 1.0) * 1.4;
+      const solidCond = p.mode === "sheet"
+        ? `|sd| ≤ ${halfT.toFixed(2)} mm (t=${p.thick.toFixed(1)} mm)`
+        : `sd ≤ ${skelLim.toFixed(2)} mm (t=${p.thick.toFixed(1)} mm, 1 z 2 lab.)`;
+
+      if (fam === "tri_p") {
+        const ks = p.k.toFixed(2), k1 = (1 - p.k).toFixed(2);
+        return `<code>C_${ks}(${kx.toFixed(3)}·x) + C_${ks}(${kx.toFixed(3)}·y) + C_${ks}(${kz.toFixed(3)}·z) = 0</code>, ` +
+          `<code>S_${ks}(u) = ${k1}·sin(u) + ${ks}·(2/π)arcsin(0.998·sin(u))</code>, ` +
+          `<code>${solidCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>${dom}</code>).`;
+      }
+      if (fam === "ogd") {
+        const ks = p.k.toFixed(2), g = p.gothic || 0, azW = (1 - 0.55 * g).toFixed(2);
+        return `<code>C_${ks}(${kx.toFixed(3)}·(x−y))·S_${ks}(${kz.toFixed(3)}·z) + S_${ks}(${kx.toFixed(3)}·(x+y))·C_${ks}(${kz.toFixed(3)}·z) = 0</code>, ` +
+          `<code>‖(g_x, g_y, ${azW}·g_z)‖</code>, <code>${solidCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>k=${ks}</code>, <code>gothic=${g.toFixed(2)}</code>, <code>${dom}</code>).`;
+      }
+      if (fam === "tri_gyroid") {
+        const ks = p.k.toFixed(2), g = p.gothic || 0, azW = (1 - 0.85 * g).toFixed(2), gzW = (p.gz ?? 1.0).toFixed(2);
+        return `<code>S_${ks}(${kx.toFixed(3)}·x)·C_${ks}(${kx.toFixed(3)}·y) + ${gzW}·[S_${ks}(${kx.toFixed(3)}·y)·C_${ks}(${kz.toFixed(3)}·z) + S_${ks}(${kz.toFixed(3)}·z)·C_${ks}(${kx.toFixed(3)}·x)] = 0</code>, ` +
+          `<code>‖(g_x, g_y, ${azW}·g_z)‖</code>, <code>${solidCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>γ_z=${gzW}</code>, <code>k=${ks}</code>, <code>gothic=${g.toFixed(2)}</code>, <code>${dom}</code>).`;
+      }
+      if (fam === "tri_fks") {
+        const ks = p.k.toFixed(2), g = p.gothic || 0, azW = (1 - 0.85 * g).toFixed(2), gzW = (p.gz ?? 1.0).toFixed(2);
+        return `<code>C_${ks}(${(2*kx).toFixed(3)}·x)S_${ks}(${kx.toFixed(3)}·y)C_${ks}(${kz.toFixed(3)}·z) + C_${ks}(${kx.toFixed(3)}·x)C_${ks}(${(2*kx).toFixed(3)}·y)S_${ks}(${kz.toFixed(3)}·z) + ${gzW}·S_${ks}(${kx.toFixed(3)}·x)C_${ks}(${kx.toFixed(3)}·y)C_${ks}(${(2*kz).toFixed(3)}·z) = 0</code>, ` +
+          `<code>‖(g_x, g_y, ${azW}·g_z)‖</code>, <code>${solidCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>γ_z=${gzW}</code>, <code>k=${ks}</code>, <code>gothic=${g.toFixed(2)}</code>, <code>${dom}</code>).`;
+      }
+      const Lz = Lxy * p.az;
+      const wz = p.wz.toFixed(2);
+      const baseTxt = p.base === "struts" ? "pręty 1D" : "węzły 0D";
+      const metEq = p.metric === "l1"
+        ? `|Δx|+|Δy|+${wz}·|Δz|`
+        : (p.metric === "cone" ? `√(Δx²+Δy²)+${wz}·|Δz|` : `√(Δx²+Δy²+(${wz}·Δz)²)`);
+      return `<code>d(p, D_1) − d(p, D_2) = 0</code> (${baseTxt}), <code>d = ${metEq}</code>, <code>${solidCond}</code> ` +
+        `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>L_z=${Lz.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>w_z=${wz}</code>, <code>${dom}</code>).`;
+    }
+
+    const isDiamond = p.profile === "diamond";
+    const hw = p.w, hh = p.h;
+    const invW = 1 / hw, invH = 1 / hh;
+    const normD = Math.hypot(invW, invH);
+    const cornerR = isDiamond ? 0.38 : 0.0;
+    const scaleR = isDiamond ? (1.0 + cornerR * normD) : 1.0;
+    const wEff = hw * scaleR, hEff = hh * scaleR;
+    const bFrac = fam === "chiral_woven"
+      ? (2.0 * (p.bow || 0) * 0.01 * Math.SQRT2)
+      : (2.0 * 2.598 * (p.swirl || 0) * 0.01 * Math.SQRT2);
+    const d1c = 1.0 + bFrac, d2c = Math.abs(1.0 - bFrac);
+    const maxUx = Math.max(d1c, d2c) / Math.hypot(d1c, d2c);
+    const tzCorner = p.az / Math.hypot(d1c, d2c, p.az);
+    const kBlendApprox = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * (BOX / nc));
+    const rawInset = (isDiamond
+      ? Math.max(wEff * maxUx, hEff * tzCorner * maxUx)
+      : (0.5 * (hw + hh))) + 0.25 * kBlendApprox + 0.05;
+    const inset = Math.min(rawInset, BOX * 0.25);
+    const spanXY = BOX - 2.0 * inset;
+    const pitch = spanXY / nc;
+    const cellZ = pitch * p.az;
+    const kBlend = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * pitch);
+    const halfR = 0.5 * (hw + hh);
+    const profEq = isDiamond
+      ? `|a|/${hw.toFixed(1)} + |b|/${hh.toFixed(1)} ≤ 1 (r_nar=0.38 mm)`
+      : `r ≤ ${halfR.toFixed(2)} mm (w=${hw.toFixed(1)}, h=${hh.toFixed(1)})`;
+
+    if (fam === "chiral_x") {
+      const swirlMm = (p.swirl * 0.01 * pitch).toFixed(2);
+      return `<code>p(u) = c + u·s + ${swirlMm}·2.598·u(1−u²)·t_⊥</code>, <code>u∈[−1,1]</code> ` +
+        `(<code>swirl=${p.swirl.toFixed(1)}%</code>, <code>P=${pitch.toFixed(2)} mm</code>, <code>P_z=${cellZ.toFixed(2)} mm</code>, <code>marg=${inset.toFixed(2)} mm</code>, <code>n=${nc}×${nc}</code>, <code>α_z=${p.az.toFixed(2)}</code>); ` +
+        `przekrój <code>${profEq}</code>, <code>smin(d_1, d_2, ${kBlend.toFixed(2)} mm)</code>, <code>${dom}</code>.`;
+    }
+    const bowMm = (p.bow * 0.01 * pitch).toFixed(2);
+    return `<code>p(u) = c + u·s + ${bowMm}·(1−u²)·t_⊥·(−1)^iz</code>, <code>u∈[−1,1]</code> ` +
+      `(<code>bow=${p.bow.toFixed(0)}%</code>, <code>P=${pitch.toFixed(2)} mm</code>, <code>P_z=${cellZ.toFixed(2)} mm</code>, <code>marg=${inset.toFixed(2)} mm</code>, <code>n=${nc}×${nc}</code>, <code>α_z=${p.az.toFixed(2)}</code>); ` +
+      `przekrój <code>${profEq}</code>, <code>smin(d_1, d_2, ${kBlend.toFixed(2)} mm)</code>, <code>${dom}</code>.`;
+  }
+
   // Only execute WebGL UI when running in a browser
   if (typeof document === "undefined") {
-    globalThis.__STUDIO_TEST__ = { buildFieldAndMesh, FAMILIES };
+    globalThis.__STUDIO_TEST__ = { buildFieldAndMesh, FAMILIES, formatLiveFormula };
     return;
   }
 
@@ -1620,7 +1712,7 @@
       `</div>` +
       `<div>${f.desc.geo}</div>` +
       `<div class="desc-more">` +
-        `<div><b>Wzór:</b> ${f.desc.formula}</div>` +
+        `<div><b>Wzór:</b> <span id="desc-formula">${formatLiveFormula(curFam, params, useBaseplate)}</span></div>` +
         `<div><b>Parametry:</b> ${f.desc.params}</div>` +
       `</div>`;
     document.getElementById("desc-head").onclick = () => {
@@ -1657,12 +1749,18 @@
         inp.oninput = () => {
           params[c.key] = parseFloat(inp.value);
           bEl.textContent = c.fmt(params[c.key]);
+          updateDescFormula();
           scheduleRebuild();
         };
         wrap.appendChild(lbl); wrap.appendChild(inp);
         box.appendChild(wrap);
       }
     }
+  }
+
+  function updateDescFormula() {
+    const el = document.getElementById("desc-formula");
+    if (el) el.innerHTML = formatLiveFormula(curFam, params, useBaseplate);
   }
 
   function updateCutLabel() {
@@ -1695,6 +1793,7 @@
     e.target.classList.toggle("active", useBaseplate);
     e.target.textContent = `Baseplate 4 mm: ${useBaseplate ? "WŁ" : "WYŁ"}`;
     document.getElementById("btn-export-stl").textContent = `⬇ Pobierz STL (${useBaseplate ? "40×40×44" : "40×40×40"})`;
+    updateDescFormula();
     rebuild();
   };
   document.getElementById("btn-export-stl").onclick = () => {
