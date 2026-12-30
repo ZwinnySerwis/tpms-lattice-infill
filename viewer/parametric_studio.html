@@ -26,117 +26,237 @@
     overflow: hidden;
   }
   aside {
-    width: 375px;
+    width: 480px;
+    min-width: 340px;
+    max-width: 760px;
+    flex-shrink: 0;
+    height: 100vh;
     background: var(--panel);
-    border-right: 1px solid var(--border);
-    padding: 14px 15px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    justify-content: space-between;
+    gap: 10px;
     overflow-y: auto;
+    container-type: inline-size;
+    container-name: sidebar;
   }
-  h1 { font-size: 15.5px; font-weight: 700; }
-  .subtitle { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  #sidebar-resizer {
+    width: 7px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid #0d1117;
+    position: relative;
+    transition: background 0.15s;
+  }
+  #sidebar-resizer::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    height: 36px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.15s, height 0.15s;
+  }
+  #sidebar-resizer:hover,
+  #sidebar-resizer.dragging {
+    background: rgba(88, 166, 255, 0.18);
+  }
+  #sidebar-resizer:hover::after,
+  #sidebar-resizer.dragging::after {
+    background: var(--blue);
+    height: 56px;
+  }
+  .aside-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h1 { font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .subtitle { font-size: 10.5px; color: var(--muted); line-height: 1.2; text-align: right; }
   .section-label {
     font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.65px;
     color: var(--muted);
     margin-bottom: 5px;
   }
   .fam-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
     gap: 5px;
   }
   .fam-btn {
     background: #0d1117;
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 7px;
-    padding: 7px 8px;
-    font-size: 11.5px;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11px;
     font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
     text-align: left;
     transition: border-color 0.15s, background 0.15s;
   }
-  .fam-btn small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 400; }
+  .fam-btn small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
   .fam-btn:hover { border-color: var(--blue); }
   .fam-btn.active { border-color: var(--green); background: #132219; }
   .desc-box {
     background: #0d1117;
     border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 8px 10px;
+    border-radius: 6px;
+    padding: 7px 10px;
     font-size: 11px;
-    line-height: 1.42;
+    line-height: 1.38;
     color: #c9d1d9;
   }
-  .param-box {
-    background: #0d1117;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
+  .desc-box .desc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+    cursor: pointer;
+  }
+  .desc-box .desc-title { font-weight: 700; color: var(--text); }
+  .desc-box .desc-toggle {
+    background: transparent;
+    border: none;
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .desc-box .desc-toggle:hover { text-decoration: underline; }
+  .desc-box .desc-more {
+    display: none;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(48, 54, 61, 0.7);
+  }
+  .desc-box.expanded .desc-more { display: block; }
+  .desc-box .desc-more > div + div { margin-top: 2px; }
+  .desc-box b { color: #d2dae2; font-weight: 600; }
+  .desc-box code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 10px;
+    color: #79c0ff;
+  }
+  .params-section {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    min-height: 0;
+  }
+  .param-box {
+    flex: 1 1 auto;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    align-content: space-evenly;
+    align-items: end;
+  }
+  .param-box > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .slider-row label {
     display: flex;
     justify-content: space-between;
-    font-size: 11.5px;
+    font-size: 11px;
     margin-bottom: 3px;
+    gap: 4px;
   }
-  .slider-row label b { color: var(--green); font-variant-numeric: tabular-nums; }
-  input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
-  .btn-row { display: flex; gap: 5px; }
+  .slider-row label b { color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; margin: 0; }
+  .btn-row { display: flex; gap: 4px; }
+  .ctrl-blocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .ctrl-card {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .ctrl-card .section-label {
+    margin-bottom: 4px;
+  }
+  .slicer-card {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .slicer-card .section-label {
+    margin-bottom: 4px;
+  }
+  .slicer-card .slider-row {
+    margin-bottom: 6px;
+  }
   .ctrl-btn {
     flex: 1;
     background: #21262d;
     border: 1px solid var(--border);
     color: var(--text);
     padding: 6px 7px;
-    border-radius: 6px;
+    border-radius: 5px;
     font-size: 11px;
+    line-height: 1.2;
     cursor: pointer;
     transition: background 0.12s, border-color 0.12s;
   }
   .ctrl-btn:hover { border-color: #8b949e; }
   .ctrl-btn.active { background: #1f6feb; border-color: #388bfd; }
   .dl-btn {
-    width: 100%;
+    width: auto;
+    white-space: nowrap;
     background: #238636;
     border: 1px solid #2ea043;
     color: #fff;
     font-weight: 600;
-    padding: 8px 10px;
-    border-radius: 7px;
-    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 11.5px;
     cursor: pointer;
   }
   .dl-btn:hover { background: #2ea043; }
   .stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 5px;
   }
   .stat {
     background: #0d1117;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 5px 7px;
+    border-radius: 5px;
+    padding: 6px 8px;
   }
-  .stat .k { font-size: 9.5px; color: var(--muted); display: block; }
-  .stat .v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 9.5px; color: var(--muted); display: block; line-height: 1.15; }
+  .stat .v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
   .bar-track {
-    height: 9px;
+    height: 8px;
     border-radius: 4px;
     overflow: hidden;
     display: flex;
     background: #21262d;
     border: 1px solid var(--border);
-    margin-top: 6px;
+    margin-top: 5px;
   }
   .seg-red { background: var(--red); }
   .seg-green { background: var(--green); }
@@ -147,6 +267,13 @@
     font-size: 10px;
     color: var(--muted);
     margin-top: 3px;
+  }
+  @container sidebar (max-width: 435px) {
+    .fam-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @container sidebar (max-width: 380px) {
+    .param-box { grid-template-columns: 1fr; }
+    .ctrl-blocks { grid-template-columns: 1fr; }
   }
   .legend span::before {
     content: "";
@@ -220,57 +347,26 @@
 </style>
 </head>
 <body>
-<aside>
-  <div>
+<aside id="sidebar">
+  <div class="aside-header">
     <h1>Parametryczne Studio 3D</h1>
-    <div class="subtitle">100% offline · przeliczanie na żywo w przeglądarce + eksport STL</div>
+    <div class="subtitle">100% offline · live + STL</div>
   </div>
 
   <div>
     <div class="section-label">Rodzina struktury</div>
     <div class="fam-grid">
-      <button class="fam-btn active" data-fam="ogd">OGD · Diament TPMS<small>Sheet / Skeletal (2 lab.)</small></button>
-      <button class="fam-btn" data-fam="l1">L1 Voronoi D1/D2<small>Fasety · Sheet / Skeletal</small></button>
+      <button class="fam-btn active" data-fam="tri_p">Ostry Schwarz-P (Tri-P)<small>Sheet / Skeletal · 54.7°</small></button>
+      <button class="fam-btn" data-fam="ogd">Ostry Diament<small>Sheet / Skeletal (2 lab.)</small></button>
+      <button class="fam-btn" data-fam="tri_gyroid">Ostry Gyroid<small>Chiralny · Sheet / Skel.</small></button>
+      <button class="fam-btn" data-fam="tri_fks">Ostry Fischer-Koch S<small>Kręty · Sheet / Skel.</small></button>
+      <button class="fam-btn" data-fam="l1">Voronoi D1/D2<small>Skeletal · Pręty L2</small></button>
       <button class="fam-btn" data-fam="chiral_x">Chiral X<small>Z węzłem centralnym</small></button>
       <button class="fam-btn" data-fam="chiral_woven">Chiral Woven<small>4 łuki BEZ węzła śr.</small></button>
     </div>
   </div>
 
   <div class="desc-box" id="fam-desc"></div>
-
-  <div>
-    <div class="section-label">Parametry geometrii</div>
-    <div class="param-box" id="param-controls"></div>
-  </div>
-
-  <div>
-    <div class="section-label">Rozdzielczość siatki &amp; eksport</div>
-    <div class="btn-row" style="margin-bottom:6px">
-      <button class="ctrl-btn active" id="res-fast">Szybka (34³)</button>
-      <button class="ctrl-btn" id="res-high">Wysoka (48³)</button>
-    </div>
-    <button class="dl-btn" id="btn-export-stl">⬇ Pobierz aktualny STL</button>
-  </div>
-
-  <div>
-    <div class="section-label">Widok &amp; slicer</div>
-    <div class="btn-row" style="margin-bottom:5px">
-      <button class="ctrl-btn active" id="mode-angle">Mapa kątów</button>
-      <button class="ctrl-btn" id="mode-shade">Cieniowanie 3D</button>
-    </div>
-    <div class="btn-row" style="margin-bottom:6px">
-      <button class="ctrl-btn active" id="proj-persp">Perspektywa</button>
-      <button class="ctrl-btn" id="proj-ortho">Ortogonalny</button>
-    </div>
-    <div class="slider-row">
-      <label><span>Cięcie warstwowe Z</span><b id="zcut-val">100%</b></label>
-      <input type="range" id="zcut" min="5" max="100" value="100" step="1" />
-    </div>
-    <div class="btn-row" style="margin-top:5px">
-      <button class="ctrl-btn" id="btn-reset">Reset widoku</button>
-      <button class="ctrl-btn" id="btn-spin">Auto-obrót: WYŁ</button>
-    </div>
-  </div>
 
   <div>
     <div class="section-label">Pomiary na żywo (wewnątrz bryły)</div>
@@ -282,7 +378,58 @@
       <span class="lb">75–90° (pion)</span>
     </div>
   </div>
+
+  <div class="params-section">
+    <div class="section-label">Parametry geometrii</div>
+    <div class="param-box" id="param-controls"></div>
+  </div>
+
+  <div>
+    <div class="ctrl-blocks">
+      <div class="ctrl-card">
+        <div class="section-label">Rozdzielczość</div>
+        <div class="btn-row">
+          <button class="ctrl-btn active" id="res-fast">Szybka (48³)</button>
+          <button class="ctrl-btn" id="res-high">Wysoka (80³)</button>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <div class="section-label">Kolorowanie</div>
+        <div class="btn-row">
+          <button class="ctrl-btn active" id="mode-angle">Mapa kątów</button>
+          <button class="ctrl-btn" id="mode-shade">Cieniowanie 3D</button>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <div class="section-label">Projekcja</div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="proj-persp">Perspektywa</button>
+          <button class="ctrl-btn active" id="proj-ortho">Ortogonalny</button>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <div class="section-label">Domyślne (dla wzoru)</div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="btn-save-defaults">Zapisz domyślne</button>
+          <button class="ctrl-btn" id="btn-reset-defaults" title="Przywróć zapisane ustawienia domyślne tego wzoru (Shift+klik = przywróć pierwotne)">Przywróć</button>
+        </div>
+      </div>
+    </div>
+    <div class="slicer-card">
+      <div class="section-label">Slicer Z &amp; eksport STL</div>
+      <div class="slider-row">
+        <label><span>Cięcie warstwowe Z</span><b id="zcut-val">100%</b></label>
+        <input type="range" id="zcut" min="5" max="100" value="100" step="1" />
+      </div>
+      <div class="btn-row">
+        <button class="ctrl-btn" id="btn-baseplate">Baseplate 4 mm: WYŁ</button>
+        <button class="dl-btn" id="btn-export-stl" style="flex:1">⬇ Pobierz STL (40×40×40)</button>
+      </div>
+    </div>
+  </div>
 </aside>
+
+<div id="sidebar-resizer" title="Przeciągnij, aby zmienić szerokość panelu (dwuklik = domyślna)"></div>
 
 <main>
   <canvas id="gl"></canvas>
@@ -292,7 +439,7 @@
     <div id="viewcube-label">Kliknij ścianę / krawędź / róg</div>
   </div>
   <div class="hud">
-    <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>PPM / Shift+LPM</b> przesuwanie &nbsp;·&nbsp; <b>ViewCube</b> szybkie widoki
+    <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>MMB / PPM</b> przesuwanie &nbsp;·&nbsp; <b>ViewCube</b> szybkie widoki
   </div>
 </main>
 
@@ -414,6 +561,175 @@
     };
   }
 
+  // Exact pinhole-free sheet extractor: splits Kuhn tetrahedra along sd=0 before marching |sd|-halfT
+  function extractSheetIsosurface(sdGrid, halfT, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1, x0, x1, y0, y1, z0, z1, zLat0, baseplate) {
+    const dx = (gx1 - gx0) / (nx - 1);
+    const dy = (gy1 - gy0) / (ny - 1);
+    const dz = (gz1 - gz0) / (nz - 1);
+    const sy = nz;
+    const sx = ny * nz;
+
+    const posArr = [];
+    const nrmArr = [];
+
+    function evalSheetPhi(x, y, z, sd) {
+      const bxy = Math.max(Math.max(x0 - x, x - x1), Math.max(y0 - y, y - y1));
+      const bBox = Math.max(bxy, Math.max(z0 - z, z - z1));
+      let f = Math.max(Math.abs(sd) - halfT, bBox);
+      if (baseplate) {
+        const pb = Math.max(bxy, Math.max(z0 - z, z - zLat0));
+        if (pb < f) f = pb;
+      }
+      return f;
+    }
+
+    function lerpSD0(u, v) {
+      const d = v.sd - u.sd;
+      let t = Math.abs(d) > 1e-12 ? -u.sd / d : 0.5;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      const x = u.x + t * (v.x - u.x);
+      const y = u.y + t * (v.y - u.y);
+      const z = u.z + t * (v.z - u.z);
+      return { x, y, z, sd: 0, phi: evalSheetPhi(x, y, z, 0), gid: -1 };
+    }
+
+    function interpPhi(a, b) {
+      const d = b.phi - a.phi;
+      let t = Math.abs(d) > 1e-10 ? -a.phi / d : 0.5;
+      if (t < 0) t = 0; else if (t > 1) t = 1;
+      return [
+        a.x + t * (b.x - a.x),
+        a.y + t * (b.y - a.y),
+        a.z + t * (b.z - a.z)
+      ];
+    }
+
+    function pushTri(a, b, c, rx, ry, rz) {
+      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      let nx_ = uy*vz - uz*vy;
+      let ny_ = uz*vx - ux*vz;
+      let nz_ = ux*vy - uy*vx;
+      const len = Math.hypot(nx_, ny_, nz_);
+      if (len < 1e-10) return;
+      if (nx_*rx + ny_*ry + nz_*rz < 0) {
+        const tmp = b; b = c; c = tmp;
+        nx_ = -nx_; ny_ = -ny_; nz_ = -nz_;
+      }
+      nx_ /= len; ny_ /= len; nz_ /= len;
+      posArr.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+      nrmArr.push(nx_,ny_,nz_, nx_,ny_,nz_, nx_,ny_,nz_);
+    }
+
+    const ins = [null, null, null, null];
+    const outs = [null, null, null, null];
+    function emitTet(v0, v1, v2, v3) {
+      let ni = 0, no = 0;
+      if (v0.phi < 0) ins[ni++] = v0; else outs[no++] = v0;
+      if (v1.phi < 0) ins[ni++] = v1; else outs[no++] = v1;
+      if (v2.phi < 0) ins[ni++] = v2; else outs[no++] = v2;
+      if (v3.phi < 0) ins[ni++] = v3; else outs[no++] = v3;
+      if (ni === 0 || ni === 4) return;
+      if (ni === 1) {
+        const a = ins[0], o0 = outs[0], o1 = outs[1], o2 = outs[2];
+        const rx = (o0.x+o1.x+o2.x)/3 - a.x;
+        const ry = (o0.y+o1.y+o2.y)/3 - a.y;
+        const rz = (o0.z+o1.z+o2.z)/3 - a.z;
+        pushTri(interpPhi(a,o0), interpPhi(a,o1), interpPhi(a,o2), rx, ry, rz);
+      } else if (ni === 3) {
+        const o = outs[0], i0 = ins[0], i1 = ins[1], i2 = ins[2];
+        const rx = o.x - (i0.x+i1.x+i2.x)/3;
+        const ry = o.y - (i0.y+i1.y+i2.y)/3;
+        const rz = o.z - (i0.z+i1.z+i2.z)/3;
+        pushTri(interpPhi(i0,o), interpPhi(i1,o), interpPhi(i2,o), rx, ry, rz);
+      } else {
+        const i0 = ins[0], i1 = ins[1], o0 = outs[0], o1 = outs[1];
+        const q00 = interpPhi(i0, o0), q01 = interpPhi(i0, o1);
+        const q11 = interpPhi(i1, o1), q10 = interpPhi(i1, o0);
+        const rx = 0.5*(o0.x+o1.x) - 0.5*(i0.x+i1.x);
+        const ry = 0.5*(o0.y+o1.y) - 0.5*(i0.y+i1.y);
+        const rz = 0.5*(o0.z+o1.z) - 0.5*(i0.z+i1.z);
+        pushTri(q00, q01, q11, rx, ry, rz);
+        pushTri(q00, q11, q10, rx, ry, rz);
+      }
+    }
+
+    // Precompute corner vertex objects per voxel
+    const tv = [null, null, null, null];
+    const neg = [], pos = [];
+    for (let i = 0; i < nx - 1; i++) {
+      const bx = gx0 + i * dx;
+      for (let j = 0; j < ny - 1; j++) {
+        const by = gy0 + j * dy;
+        for (let k = 0; k < nz - 1; k++) {
+          const base = i * sx + j * sy + k;
+          const bz = gz0 + k * dz;
+          // Fast voxel skip when all 8 corners are strictly inside solid (phi < 0) or all outside & same sd sign
+          let inPhi = 0, negSD = 0;
+          for (let ci = 0; ci < 8; ci++) {
+            const o = OFF[ci];
+            const gid = base + o[0]*sx + o[1]*sy + o[2];
+            const sd = sdGrid[gid];
+            if (sd < 0) negSD++;
+            const f = evalSheetPhi(bx + o[0]*dx, by + o[1]*dy, bz + o[2]*dz, sd);
+            if (f < 0) inPhi++;
+          }
+          if (inPhi === 8) continue;
+          if (inPhi === 0 && (negSD === 0 || negSD === 8)) continue;
+
+          for (let ti = 0; ti < 6; ti++) {
+            const tet = TETS[ti];
+            let pIn = 0;
+            neg.length = 0;
+            pos.length = 0;
+            for (let m = 0; m < 4; m++) {
+              const o = OFF[tet[m]];
+              const gid = base + o[0]*sx + o[1]*sy + o[2];
+              const vx = bx + o[0]*dx, vy = by + o[1]*dy, vz = bz + o[2]*dz;
+              const sd = sdGrid[gid];
+              const phi = evalSheetPhi(vx, vy, vz, sd);
+              const v = { x: vx, y: vy, z: vz, sd, phi, gid };
+              tv[m] = v;
+              if (phi < 0) pIn++;
+              if (sd < 0) neg.push(v); else pos.push(v);
+            }
+            if (pIn === 4) continue;
+            if (neg.length === 0 || pos.length === 0) {
+              if (pIn === 0) continue;
+              emitTet(tv[0], tv[1], tv[2], tv[3]);
+            } else if (neg.length === 1 || pos.length === 1) {
+              const a = neg.length === 1 ? neg[0] : pos[0];
+              const b = neg.length === 1 ? pos : neg;
+              b.sort((u, v) => u.gid - v.gid);
+              const q0 = lerpSD0(a, b[0]), q1 = lerpSD0(a, b[1]), q2 = lerpSD0(a, b[2]);
+              emitTet(a, q0, q1, q2);
+              emitTet(b[0], b[1], b[2], q2);
+              emitTet(b[0], b[1], q1, q2);
+              emitTet(b[0], q0, q1, q2);
+            } else {
+              neg.sort((u, v) => u.gid - v.gid);
+              pos.sort((u, v) => u.gid - v.gid);
+              const a0 = neg[0], a1 = neg[1], c0 = pos[0], c1 = pos[1];
+              const q00 = lerpSD0(a0, c0), q01 = lerpSD0(a0, c1);
+              const q10 = lerpSD0(a1, c0), q11 = lerpSD0(a1, c1);
+              emitTet(a0, q00, q01, q11);
+              emitTet(a0, q00, q10, q11);
+              emitTet(a0, a1, q10, q11);
+              emitTet(c0, q00, q10, q11);
+              emitTet(c0, q00, q01, q11);
+              emitTet(c0, c1, q01, q11);
+            }
+          }
+        }
+      }
+    }
+    return {
+      pos: new Float32Array(posArr),
+      nrm: new Float32Array(nrmArr),
+      triCount: (posArr.length / 9) | 0
+    };
+  }
+
   // ====== Helper Math ======
   function smin(a, b, k) {
     if (k <= 0.01) return a < b ? a : b;
@@ -431,292 +747,426 @@
 
   // ====== Family Definitions ======
   const FAMILIES = {
-    ogd: {
-      desc: "OGD v2 — 2-członowy przekątny Schwarz-D z falą trójkątną + anizotropowe ostrzenie kalenic (gothic). Zapisane Twoje ustawienia (2×2, α_z=1.75, k=1.00, t=3.0 mm). W trybie Skeletal drukowany jest 1 z 2 niezależnych labiryntów 50/50.",
-      defaults: { az: 1.75, k: 1.00, gothic: 0.55, thick: 3.0, cells: 2, mode: "sheet" },
+    tri_p: {
+      desc: {
+        title: "Ostry Schwarz-P (Tri-P)",
+        geo: "Powierzchnia TPMS typu Schwarz-P o płaskich oktaedrycznych fasetach z otworami rombowymi, dzieląca objętość na dwa rozłączne labirynty (50/50).",
+        formula: `<code>C_k(k_x x) + C_k(k_x y) + C_k(k_z z) = 0</code>, gdzie <code>S_k(u) = (1−k)sin(u) + k·(2/π)arcsin(0.998·sin(u))</code>, <code>C_k(u) = S_k(u+π/2)</code>, <code>k_z = k_x/α_z</code>.`,
+        params: `<code>Typ</code> = powłoka (|sd|≤t/2) lub szkielet (sd≤offset); <code>Komórki XY</code> = podział L_xy=40/n; <code>α_z</code> = rozciągnięcie osi Z; <code>k</code> = przejście sinus→trójkąt; <code>t</code> = grubość ścianki/wypełnienia.`
+      },
+      defaults: { az: 1.20, k: 1.00, thick: 1.6, cells: 2, mode: "sheet" },
       controls: [
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
-        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.0, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "k", type: "range", label: "Ostrość daszków ∧ (k)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    ogd: {
+      desc: {
+        title: "Ostry Diament (OGD v2 / Diagonal Schwarz-D)",
+        geo: "Dwuczłonowa przekątna powierzchnia TPMS typu Schwarz-D o ostrych kalenicach, dzieląca objętość na dwa rozłączne labirynty (50/50).",
+        formula: `<code>C_k(k_x(x−y))·S_k(k_z z) + S_k(k_x(x+y))·C_k(k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.55·g)g_z)‖</code>.`,
+        params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>k</code> = ostrość fali trójkątnej; <code>gothic</code> = zwężenie kalenic w Z; <code>t</code> = grubość ścianki/wypełnienia.`
+      },
+      defaults: { az: 1.50, k: 1.00, gothic: 0.00, thick: 1.8, cells: 2, mode: "sheet" },
+      controls: [
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
         { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.4, step: 0.05, fmt: v => v.toFixed(2) + "×" },
         { key: "k", type: "range", label: "Ostrość daszków ∧ (k)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
         { key: "gothic", type: "range", label: "Szpic daszków (gothic)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
-        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.8, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    tri_gyroid: {
+      desc: {
+        title: "Ostry Gyroid (Anisotropic Sharp Gyroid)",
+        geo: "Chiralna powierzchnia TPMS o skręconych kanałach bez płaszczyzn symetrii lustrzanej, dzieląca objętość na dwa identyczne labirynty (50/50) z tłumieniem poziomych siodeł w osi Z.",
+        formula: `<code>S_k(k_x x)C_k(k_x y) + γ_z·[S_k(k_x y)C_k(k_z z) + S_k(k_z z)C_k(k_x x)] = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.85·g)g_z)‖</code>.`,
+        params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>γ_z</code> = waga członów Z (redukcja płaskich mostków); <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
+      },
+      defaults: { az: 1.75, gz: 0.55, k: 0.00, gothic: 0.85, thick: 1.6, cells: 2, mode: "sheet" },
+      controls: [
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.4, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "gz", type: "range", label: "Tłumienie Z (γ_z)", min: 0.25, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "k", type: "range", label: "Ostrość daszków ∧ (k)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "gothic", type: "range", label: "Szpic daszków (gothic)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    tri_fks: {
+      desc: {
+        title: "Ostry Fischer-Koch S (Anisotropic F-KS)",
+        geo: "Kręta powierzchnia TPMS o podwójnej harmonicznej dzieląca objętość na dwa równe labirynty (50/50), z tłumieniem członu podwójnej częstotliwości w Z (2k_z z).",
+        formula: `<code>C_k(2k_x x)S_k(k_x y)C_k(k_z z) + C_k(k_x x)C_k(2k_x y)S_k(k_z z) + γ_z·S_k(k_x x)C_k(k_x y)C_k(2k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.85·g)g_z)‖</code>.`,
+        params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>γ_z</code> = waga członu C_k(2k_z z) (redukcja mostków); <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
+      },
+      defaults: { az: 1.75, gz: 0.35, k: 0.00, gothic: 0.80, thick: 2.0, cells: 1, mode: "sheet" },
+      controls: [
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.4, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "gz", type: "range", label: "Tłumienie 2Z (γ_z)", min: 0.20, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "k", type: "range", label: "Ostrość daszków ∧ (k)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "gothic", type: "range", label: "Szpic daszków (gothic)", min: 0.0, max: 1.0, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
       ]
     },
     l1: {
-      desc: "Voronoi D1/D2: w trybie „Pręty D1/D2” (domyślny!) zamiast punktów używa 1D prętów sieci diamentu — usuwa poziome czerwone poprzeczki i daje ostre rombowe otwory ◇ z 2 niezależnymi labiryntami.",
-      defaults: { base: "struts", metric: "cone", mode: "sheet", wz: 0.80, az: 1.75, thick: 3.0, cells: 1 },
+      desc: {
+        title: "Voronoi D1/D2 (Sieć Diamentu)",
+        geo: "Powierzchnia równej odległości między dwiema przesuniętymi o (½,½,½) podsieciami diamentu (prętami 1D lub węzłami 0D), tworząca dwa rozłączne labirynty.",
+        formula: `<code>d(p, D_1) − d(p, D_2) = 0</code>; metryki: <code>L1</code> (<code>|Δx|+|Δy|+w_z|Δz|</code>), <code>Stożek</code> (<code>√(Δx²+Δy²)+w_z|Δz|</code>), <code>L2</code> (<code>√(Δx²+Δy²+(w_z Δz)²)</code>).`,
+        params: `<code>Baza</code> = pręty 1D lub punkty 0D; <code>Metryka</code> = norma odległości; <code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>w_z</code> = waga osi Z; <code>α_z</code> = rozciągnięcie Z; <code>t</code> = grubość/offset.`
+      },
+      defaults: { base: "struts", metric: "l2", mode: "skel", cells: 1, wz: 0.80, az: 1.75, thick: 3.0 },
       controls: [
         { key: "base", type: "toggle", label: "Baza Voronoi", opts: [["struts","Pręty D1/D2 (ostre ◇)"],["points","Punkty D1/D2"]] },
         { key: "metric", type: "toggle", label: "Metryka", opts: [["cone","Stożek"],["l1","L1 (fasety)"],["l2","L2 (gładka)"]] },
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
         { key: "wz", type: "range", label: "Waga osi Z (wz)", min: 0.4, max: 1.4, step: 0.05, fmt: v => v.toFixed(2) },
         { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.2, step: 0.05, fmt: v => v.toFixed(2) + "×" },
-        { key: "thick", type: "range", label: "Grubość / offset", min: 0.8, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "thick", type: "range", label: "Grubość / offset", min: 0.6, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
       ]
     },
     chiral_x: {
-      desc: "Parametryczny Chiral X (z węzłem centralnym): zapisane Twoje optymalne parametry (2×2 przeciwbieżne, romb ◇, α_z=1.50, swirl=4.2, w=2.5, h=2.8, smin=1.6 mm).",
-      defaults: { az: 1.50, swirl: 4.2, w: 2.5, h: 2.8, smin: 1.6, profile: "diamond", cells: 2 },
+      desc: {
+        title: "Chiral X (Kratownica chiralna z węzłem centralnym)",
+        geo: "Kratownica przestrzenna z 4 przekątnych prętów S-kształtnych łączących się w centralnym węźle komórki, z naprzemiennym skrętem sąsiednich komórek XY.",
+        formula: `<code>p(u) = c + u·s + swirl·2.598·u(1−u²)·t_⊥</code>, <code>u∈[−1,1]</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy, łączenie <code>smin(d_1, d_2, smin)</code>.`,
+        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=40/n; <code>α_z</code> = wysokość warstwy P·α_z; <code>swirl</code> = amplituda skrętu (% P); <code>w, h</code> = półszerokość i półwysokość pręta; <code>smin</code> = promień wyokrąglenia węzłów.`
+      },
+      defaults: { az: 1.50, swirl: 10.5, w: 1.4, h: 1.6, smin: 1.0, profile: "diamond", cells: 2 },
       controls: [
         { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
-        { key: "cells", type: "toggle", label: "Układ komórek", opts: [[1,"1×1"],[2,"2×2 (przeciwbieżne)"]] },
+        { key: "cells", type: "toggle", label: "Układ komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
         { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.0, step: 0.05, fmt: v => v.toFixed(2) + "×" },
-        { key: "swirl", type: "range", label: "Skręt chiralny (swirl)", min: 0.0, max: 8.5, step: 0.2, fmt: v => v.toFixed(1) + " mm" },
-        { key: "w", type: "range", label: "Półszerokość (w)", min: 1.4, max: 4.2, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
-        { key: "h", type: "range", label: "Półwysokość (h)", min: 1.4, max: 5.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
-        { key: "smin", type: "range", label: "Promień węzłów (smin)", min: 0.4, max: 4.0, step: 0.2, fmt: v => v.toFixed(1) + " mm" },
+        { key: "swirl", type: "range", label: "Skręt chiralny (swirl)", min: 0.0, max: 22.0, step: 0.5, fmt: v => v.toFixed(1) + "%" },
+        { key: "w", type: "range", label: "Półszerokość (w)", min: 0.5, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "h", type: "range", label: "Półwysokość (h)", min: 0.5, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "smin", type: "range", label: "Promień węzłów (smin)", min: 0.3, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
       ]
     },
     chiral_woven: {
-      desc: "Prawdziwa wizja z Twojego naprawionego tpms_Woven.step! 4 ciągłe łuki od narożnika do przeciwległego narożnika BEZ węzła centralnego. Zapisane Twoje optymalne parametry (2×2, romb ◇, α_z=1.50, bow=10.0, w=2.5, h=2.8 mm).",
-      defaults: { az: 1.50, bow: 10.0, w: 2.5, h: 2.8, profile: "diamond", cells: 2 },
+      desc: {
+        title: "Chiral Woven (Kratownica pleciona bez węzła centralnego)",
+        geo: "Kratownica przestrzenna z 4 łuków przekątnych omijających środek komórki wokół otwartego kanału; kolejne warstwy Z są lustrzanymi odbiciami tworzącymi zamkniętą komórkę, powielaną translacyjnie w XY.",
+        formula: `<code>p(u) = c + u·s + bow·(1−u²)·t_⊥·(−1)^iz</code>, <code>u∈[−1,1]</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy.`,
+        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=40/n; <code>α_z</code> = wysokość półkomórki P·α_z; <code>bow</code> = ugięcie łuku od środka (% P); <code>w, h</code> = półszerokość i półwysokość pręta.`
+      },
+      defaults: { az: 1.50, bow: 25.0, w: 1.4, h: 1.6, profile: "diamond", cells: 2 },
       controls: [
         { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
-        { key: "cells", type: "toggle", label: "Układ komórek", opts: [[1,"1×1"],[2,"2×2 (przeciwbieżne)"]] },
+        { key: "cells", type: "toggle", label: "Układ komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
         { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.0, max: 2.0, step: 0.05, fmt: v => v.toFixed(2) + "×" },
-        { key: "bow", type: "range", label: "Odsunięcie łuków (otwór)", min: 0.0, max: 16.0, step: 0.5, fmt: v => v.toFixed(1) + " mm" },
-        { key: "w", type: "range", label: "Półszerokość (w)", min: 1.4, max: 4.2, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
-        { key: "h", type: "range", label: "Półwysokość (h)", min: 1.4, max: 5.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "bow", type: "range", label: "Odsunięcie łuków (bow)", min: 0.0, max: 35.0, step: 1.0, fmt: v => v.toFixed(0) + "%" },
+        { key: "w", type: "range", label: "Półszerokość (w)", min: 0.5, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "h", type: "range", label: "Półwysokość (h)", min: 0.5, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
       ]
     }
   };
 
-  let curFam = "ogd";
-  let params = { ...FAMILIES.ogd.defaults };
-  let gridN = 34;
+  const DEFAULTS_STORAGE_KEY = "tpms_custom_defaults_v1";
+  let customDefaults = {};
+  if (typeof localStorage !== "undefined") {
+    try {
+      const rawDef = localStorage.getItem(DEFAULTS_STORAGE_KEY);
+      if (rawDef) customDefaults = JSON.parse(rawDef) || {};
+    } catch (_) {}
+  }
+  function getFamilyDefaults(fam) {
+    const base = FAMILIES[fam].defaults;
+    const saved = customDefaults[fam];
+    if (!saved || typeof saved !== "object") return { ...base };
+    const out = { ...base };
+    for (const k of Object.keys(base)) {
+      if (Object.prototype.hasOwnProperty.call(saved, k) && typeof saved[k] === typeof base[k]) {
+        out[k] = saved[k];
+      }
+    }
+    return out;
+  }
+
+  let curFam = "tri_p";
+  let params = getFamilyDefaults(curFam);
+  let gridN = 48;
+  let useBaseplate = false;
 
   // ====== Precompute Diamond Nodes & Strut Edges for Voronoi D1/D2 ======
   const D_A = [[0,0,0],[0,0.5,0.5],[0.5,0,0.5],[0.5,0.5,0]];
   const D_DIRS = [[0.25,0.25,0.25],[0.25,-0.25,-0.25],[-0.25,0.25,-0.25],[-0.25,-0.25,0.25]];
-  const D1_UNIT = [], D2_UNIT = [], E1_UNIT = [], E2_UNIT = [];
+  const D1_UNIT = [], E1_UNIT = [];
   for (const a of D_A) {
     D1_UNIT.push([a[0], a[1], a[2]]);
     D1_UNIT.push([(a[0]+0.25)%1, (a[1]+0.25)%1, (a[2]+0.25)%1]);
     for (const d of D_DIRS) {
       E1_UNIT.push([a[0], a[1], a[2], a[0]+d[0], a[1]+d[1], a[2]+d[2]]);
-      E2_UNIT.push([a[0]+0.5, a[1]+0.5, a[2]+0.5, a[0]+0.5+d[0], a[1]+0.5+d[1], a[2]+0.5+d[2]]);
     }
   }
-  for (const p of D1_UNIT) D2_UNIT.push([(p[0]+0.5)%1, (p[1]+0.5)%1, (p[2]+0.5)%1]);
 
-  function buildStrutPolylines(fam, p, pitch, cellZ) {
+  function buildStrutPolylines(fam, p, x0, zLat0, box, pitch, cellZ, baseplate) {
     const nc = p.cells | 0;
     const halfXY = 0.5 * pitch;
     const halfZ = 0.5 * cellZ;
+    const izMin = baseplate ? -1 : 0;
+    const izMax = Math.ceil(box / cellZ) - 1;
+    const swirlMm = (p.swirl || 0) * 0.01 * pitch;
+    const bowMm = (p.bow || 0) * 0.01 * pitch;
     const curves = [];
-    const nSeg = 16;
+    const nSeg = 12;
 
     for (let ix = 0; ix < nc; ix++) {
       for (let iy = 0; iy < nc; iy++) {
-        const cx = (ix - 0.5 * (nc - 1)) * pitch;
-        const cy = (iy - 0.5 * (nc - 1)) * pitch;
-        const chir = ((ix + iy) % 2 === 0) ? 1 : -1;
+        const cx = x0 + (ix + 0.5) * pitch;
+        const cy = x0 + (iy + 0.5) * pitch;
         const corners = [
-          [-halfXY, -halfXY, -halfZ],
-          [ halfXY, -halfXY, -halfZ],
-          [ halfXY,  halfXY, -halfZ],
-          [-halfXY,  halfXY, -halfZ],
+          [-halfXY, -halfXY],
+          [ halfXY, -halfXY],
+          [ halfXY,  halfXY],
+          [-halfXY,  halfXY],
         ];
-        for (const [sx, sy, sz] of corners) {
-          const r = Math.hypot(sx, sy);
-          const tx = (-sy / r) * chir;
-          const ty = ( sx / r) * chir;
-          const pts = [];
-          for (let s = 0; s <= nSeg; s++) {
-            const u = -1 + 2 * (s / nSeg); // [-1, 1]
-            let x, y, z;
-            if (fam === "chiral_x") {
-              const env = u * (1 - u * u) * 2.598;
-              x = cx + u * sx + p.swirl * env * tx;
-              y = cy + u * sy + p.swirl * env * ty;
-              z = u * halfZ;
-            } else {
-              // Exact topology of Michał's fixed tpms_Woven.step: 4 bowing arcs bypassing center!
-              const bow = p.bow * (1 - u * u);
-              x = cx + u * sx + bow * tx;
-              y = cy + u * sy + bow * ty;
-              z = u * halfZ;
+        for (let iz = izMin; iz <= izMax; iz++) {
+          const cz = zLat0 + (iz + 0.5) * cellZ;
+          const chir = fam === "chiral_woven"
+            ? (((iz & 1) === 0) ? 1 : -1)
+            : ((((ix + iy) & 1) === 0) ? 1 : -1);
+          for (const [sx, sy] of corners) {
+            const r = Math.hypot(sx, sy);
+            const tx = (-sy / r) * chir;
+            const ty = ( sx / r) * chir;
+            const pts = [];
+            for (let s = 0; s <= nSeg; s++) {
+              const u = -1 + 2 * (s / nSeg); // [-1, 1]
+              let x, y, z;
+              if (fam === "chiral_x") {
+                const env = u * (1 - u * u) * 2.598;
+                x = cx + u * sx + swirlMm * env * tx;
+                y = cy + u * sy + swirlMm * env * ty;
+                z = cz + u * halfZ;
+              } else {
+                // Exact topology of Michał's fixed tpms_Woven.step: 4 bowing arcs bypassing center!
+                const bow = bowMm * (1 - u * u);
+                x = cx + u * sx + bow * tx;
+                y = cy + u * sy + bow * ty;
+                z = cz + u * halfZ;
+              }
+              pts.push([x, y, z]);
             }
-            pts.push([x, y, z]);
+            curves.push(pts);
           }
-          curves.push(pts);
         }
       }
     }
     return curves;
   }
 
-  function buildFieldAndMesh(fam, p, N) {
+  function buildFieldAndMesh(fam, p, N, baseplate = false) {
     const t0 = performance.now();
-    let Lxy = 30.0, x0, x1, y0, y1, z0, z1;
-    let pitch = 40.0;
-    if (fam === "ogd" || fam === "l1") {
-      const nc = fam === "ogd" ? (p.cells | 0) : 1;
-      const spanXY = Lxy * nc;
-      const cellZ = Lxy * p.az;
-      x0 = -0.5 * spanXY; x1 = 0.5 * spanXY;
-      y0 = -0.5 * spanXY; y1 = 0.5 * spanXY;
-      z0 = -0.5 * Math.min(cellZ, spanXY * 1.35);
-      z1 = -z0;
-      if (nc === 1) { z0 = -0.5 * cellZ; z1 = 0.5 * cellZ; }
-    } else {
-      const nc = p.cells | 0;
-      const spanXY = pitch * nc;
-      const cellZ = pitch * p.az;
-      x0 = -0.5 * spanXY - 3.5; x1 = 0.5 * spanXY + 3.5;
-      y0 = -0.5 * spanXY - 3.5; y1 = 0.5 * spanXY + 3.5;
-      z0 = -0.5 * cellZ; z1 = 0.5 * cellZ;
-    }
+    const isImplicit = (fam === "ogd" || fam === "l1" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks");
+    const BOX = 40.0;
+    const BP_H = baseplate ? 4.0 : 0.0;
+    const x0 = -20.0, x1 = 20.0;
+    const y0 = -20.0, y1 = 20.0;
+    const z0 = 0.0, zLat0 = BP_H, z1 = BP_H + BOX;
 
-    const pad = Math.max(x1-x0, y1-y0, z1-z0) / (N - 3) * 1.25;
+    const nx = N, ny = N, nz = Math.round(N * (z1 - z0) / BOX);
+    const pad = (BOX / (N - 3)) * 1.25;
     const gx0 = x0 - pad, gx1 = x1 + pad;
     const gy0 = y0 - pad, gy1 = y1 + pad;
     const gz0 = z0 - pad, gz1 = z1 + pad;
-    const dx = (gx1 - gx0) / (N - 1);
-    const dy = (gy1 - gy0) / (N - 1);
-    const dz = (gz1 - gz0) / (N - 1);
+    const dx = (gx1 - gx0) / (nx - 1);
+    const dy = (gy1 - gy0) / (ny - 1);
+    const dz = (gz1 - gz0) / (nz - 1);
 
-    const phi = new Float32Array(N * N * N);
-    const raw = (fam === "ogd" || fam === "l1") ? new Float32Array(N * N * N) : null;
+    const phi = new Float32Array(nx * ny * nz);
+    const raw = isImplicit ? new Float32Array(nx * ny * nz) : null;
+    const sdGrid = (isImplicit && p.mode === "sheet") ? new Float32Array(nx * ny * nz) : null;
+    const nc = p.cells | 0;
+    const Lxy = BOX / nc;
 
-    if (fam === "ogd") {
-      // OGD v2: 2-term diagonal Schwarz-D C_k(x-y)*S_k(z) + S_k(x+y)*C_k(z) + Gothic crown pinch!
+    if (fam === "ogd" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks") {
       const kx = 2 * Math.PI / Lxy;
       const kz = kx / p.az;
       const k = p.k;
-      const anisoZ = 1.0 - 0.55 * (p.gothic || 0.0);
-      for (let i = 0; i < N; i++) {
-        const x = gx0 + i * dx;
-        for (let j = 0; j < N; j++) {
-          const y = gy0 + j * dy;
-          const cu = triWave(kx * (x - y) + Math.PI * 0.5, k);
-          const sv = triWave(kx * (x + y), k);
-          const off = (i * N + j) * N;
-          for (let q = 0; q < N; q++) {
-            const z = gz0 + q * dz;
-            const sw = triWave(kz * z, k), cw = triWave(kz * z + Math.PI * 0.5, k);
-            raw[off + q] = cu * sw + sv * cw;
+      const anisoZ = fam === "tri_p" ? 1.0 : (fam === "ogd" ? (1.0 - 0.55 * (p.gothic || 0.0)) : (1.0 - 0.85 * (p.gothic || 0.0)));
+      const gzW = p.gz ?? 1.0;
+      const hpi = Math.PI * 0.5;
+      if (fam === "tri_p") {
+        // Octahedral / Sharp Schwarz-P: C_k(x) + C_k(y) + C_k(z) = 0
+        for (let i = 0; i < nx; i++) {
+          const cx = triWave(kx * (gx0 + i * dx) + hpi, k);
+          for (let j = 0; j < ny; j++) {
+            const cy = triWave(kx * (gy0 + j * dy) + hpi, k);
+            const off = (i * ny + j) * nz;
+            for (let q = 0; q < nz; q++) {
+              const cz = triWave(kz * ((gz0 + q * dz) - zLat0) + hpi, k);
+              raw[off + q] = cx + cy + cz;
+            }
+          }
+        }
+      } else if (fam === "ogd") {
+        // OGD v2: 2-term diagonal Schwarz-D C_k(x-y)*S_k(z) + S_k(x+y)*C_k(z) + Gothic crown pinch!
+        for (let i = 0; i < nx; i++) {
+          const x = gx0 + i * dx;
+          for (let j = 0; j < ny; j++) {
+            const y = gy0 + j * dy;
+            const cu = triWave(kx * (x - y) + hpi, k);
+            const sv = triWave(kx * (x + y), k);
+            const off = (i * ny + j) * nz;
+            for (let q = 0; q < nz; q++) {
+              const zLocal = (gz0 + q * dz) - zLat0;
+              const sw = triWave(kz * zLocal, k), cw = triWave(kz * zLocal + hpi, k);
+              raw[off + q] = cu * sw + sv * cw;
+            }
+          }
+        }
+      } else if (fam === "tri_gyroid") {
+        // Sharp / Gothic Gyroid: S_k(x)*C_k(y) + S_k(y)*C_k(z) + S_k(z)*C_k(x) = 0
+        for (let i = 0; i < nx; i++) {
+          const x = gx0 + i * dx;
+          const sx = triWave(kx * x, k), cx = triWave(kx * x + hpi, k);
+          for (let j = 0; j < ny; j++) {
+            const y = gy0 + j * dy;
+            const sy = triWave(kx * y, k), cy = triWave(kx * y + hpi, k);
+            const sxy = sx * cy;
+            const off = (i * ny + j) * nz;
+            for (let q = 0; q < nz; q++) {
+              const zLocal = (gz0 + q * dz) - zLat0;
+              const sz = triWave(kz * zLocal, k), cz = triWave(kz * zLocal + hpi, k);
+              raw[off + q] = sxy + gzW * (sy * cz + sz * cx);
+            }
+          }
+        }
+      } else {
+        // Sharp Fischer-Koch S (F-KS)
+        for (let i = 0; i < nx; i++) {
+          const x = gx0 + i * dx;
+          const sx = triWave(kx * x, k), cx = triWave(kx * x + hpi, k), c2x = triWave(2 * kx * x + hpi, k);
+          for (let j = 0; j < ny; j++) {
+            const y = gy0 + j * dy;
+            const sy = triWave(kx * y, k), cy = triWave(kx * y + hpi, k), c2y = triWave(2 * kx * y + hpi, k);
+            const t1 = c2x * sy, t2 = cx * c2y, t3 = sx * cy;
+            const off = (i * ny + j) * nz;
+            for (let q = 0; q < nz; q++) {
+              const zLocal = (gz0 + q * dz) - zLat0;
+              const sz = triWave(kz * zLocal, k), cz = triWave(kz * zLocal + hpi, k), c2z = triWave(2 * kz * zLocal + hpi, k);
+              raw[off + q] = t1 * cz + t2 * sz + gzW * (t3 * c2z);
+            }
           }
         }
       }
       // Anisotropic gradient normalizer sharpens thick horizontal crowns into pointed ∧ gables!
       const halfT = 0.5 * p.thick;
-      for (let i = 0; i < N; i++) {
+      for (let i = 0; i < nx; i++) {
         const x = gx0 + i * dx;
         const bx = Math.max(x0 - x, x - x1);
-        const im = Math.max(0, i-1), ip = Math.min(N-1, i+1);
+        const im = Math.max(0, i-1), ip = Math.min(nx-1, i+1);
         const sx_ = (ip - im) * dx;
-        for (let j = 0; j < N; j++) {
+        for (let j = 0; j < ny; j++) {
           const y = gy0 + j * dy;
           const by = Math.max(y0 - y, y - y1);
-          const jm = Math.max(0, j-1), jp = Math.min(N-1, j+1);
+          const jm = Math.max(0, j-1), jp = Math.min(ny-1, j+1);
           const sy_ = (jp - jm) * dy;
-          for (let q = 0; q < N; q++) {
+          const bxy = Math.max(bx, by);
+          for (let q = 0; q < nz; q++) {
             const z = gz0 + q * dz;
-            const bz = Math.max(z0 - z, z - z1);
-            const qm = Math.max(0, q-1), qp = Math.min(N-1, q+1);
+            const bBox = Math.max(bxy, Math.max(z0 - z, z - z1));
+            const qm = Math.max(0, q-1), qp = Math.min(nz-1, q+1);
             const sz_ = (qp - qm) * dz;
-            const idx = (i * N + j) * N + q;
-            const gx = (raw[(ip*N+j)*N+q] - raw[(im*N+j)*N+q]) / sx_;
-            const gy = (raw[(i*N+jp)*N+q] - raw[(i*N+jm)*N+q]) / sy_;
-            const gz = (raw[(i*N+j)*N+qp] - raw[(i*N+j)*N+qm]) / sz_;
+            const idx = (i * ny + j) * nz + q;
+            const gx = (raw[(ip*ny+j)*nz+q] - raw[(im*ny+j)*nz+q]) / sx_;
+            const gy = (raw[(i*ny+jp)*nz+q] - raw[(i*ny+jm)*nz+q]) / sy_;
+            const gz = (raw[(i*ny+j)*nz+qp] - raw[(i*ny+j)*nz+qm]) / sz_;
             const gm = Math.hypot(gx, gy, anisoZ * gz) + 1e-6;
             const sd = raw[idx] / gm;
+            if (sdGrid) sdGrid[idx] = sd;
             const val = p.mode === "sheet" ? (Math.abs(sd) - halfT) : (sd + (p.thick - 1.0) * 1.4 - 0.5);
-            phi[idx] = Math.max(val, Math.max(bx, Math.max(by, bz)));
+            let fVal = Math.max(val, bBox);
+            if (baseplate) {
+              const phiBase = Math.max(bxy, Math.max(z0 - z, z - zLat0));
+              if (phiBase < fVal) fVal = phiBase;
+            }
+            phi[idx] = fVal;
           }
         }
       }
     } else if (fam === "l1") {
+      // Fast periodic unit-cell precomputation for D1 vs D2 (D2 = D1 + (0.5, 0.5, 0.5) mod 1)
       const Lz = Lxy * p.az;
       const wz = p.wz;
       const metMode = p.metric === "l1" ? 0 : (p.metric === "cone" ? 1 : 2);
+      let M = Math.max(28, Math.min(64, Math.ceil(N / nc) + 4));
+      if (M & 1) M++;
+      const halfM = M >> 1;
+      const d1Grid = new Float32Array(M * M * M);
+      const rawUnit = new Float32Array(M * M * M);
+
       if (p.base === "struts") {
-        // 1D Strut-Voronoi D1 vs D2 -> sharp pointed diamond ◇ holes, zero flat horizontal bars!
-        function packEdges(eu) {
-          const ax=[], ay=[], az_=[], bx=[], by=[], bz=[], il2=[];
-          for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) for (const oz of [-1, 0, 1]) {
-            for (const e of eu) {
-              const mx = 0.5*(e[0]+e[3]+2*ox)*Lxy, my = 0.5*(e[1]+e[4]+2*oy)*Lxy, mz = 0.5*(e[2]+e[5]+2*oz)*Lz;
-              if (mx < x0 - Lxy*0.75 || mx > x1 + Lxy*0.75 || my < y0 - Lxy*0.75 || my > y1 + Lxy*0.75 || mz < z0 - Lz*0.75 || mz > z1 + Lz*0.75) continue;
-              const p0x=(e[0]+ox)*Lxy, p0y=(e[1]+oy)*Lxy, p0z=(e[2]+oz)*Lz;
-              const dx_=(e[3]-e[0])*Lxy, dy_=(e[4]-e[1])*Lxy, dz_=(e[5]-e[2])*Lz;
-              ax.push(p0x); ay.push(p0y); az_.push(p0z);
-              bx.push(dx_); by.push(dy_); bz.push(dz_);
-              il2.push(1.0 / (dx_*dx_ + dy_*dy_ + dz_*dz_ + 1e-9));
-            }
+        const ax=[], ay=[], az_=[], bx=[], by=[], bz=[], il2=[];
+        for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) for (const oz of [-1, 0, 1]) {
+          for (const e of E1_UNIT) {
+            const u0 = e[0]+ox, u1 = e[3]+ox, v0 = e[1]+oy, v1 = e[4]+oy, w0 = e[2]+oz, w1 = e[5]+oz;
+            if (Math.max(u0,u1) < -0.5 || Math.min(u0,u1) > 1.5 ||
+                Math.max(v0,v1) < -0.5 || Math.min(v0,v1) > 1.5 ||
+                Math.max(w0,w1) < -0.5 || Math.min(w0,w1) > 1.5) continue;
+            const p0x=u0*Lxy, p0y=v0*Lxy, p0z=w0*Lz;
+            const dx_=(u1-u0)*Lxy, dy_=(v1-v0)*Lxy, dz_=(w1-w0)*Lz;
+            ax.push(p0x); ay.push(p0y); az_.push(p0z);
+            bx.push(dx_); by.push(dy_); bz.push(dz_);
+            il2.push(1.0 / (dx_*dx_ + dy_*dy_ + dz_*dz_ + 1e-9));
           }
-          return {
-            ax: new Float32Array(ax), ay: new Float32Array(ay), az: new Float32Array(az_),
-            bx: new Float32Array(bx), by: new Float32Array(by), bz: new Float32Array(bz),
-            il2: new Float32Array(il2), n: ax.length
-          };
         }
-        const s1 = packEdges(E1_UNIT), s2 = packEdges(E2_UNIT);
-        for (let i = 0; i < N; i++) {
-          const x = gx0 + i * dx;
-          for (let j = 0; j < N; j++) {
-            const y = gy0 + j * dy;
-            const off = (i * N + j) * N;
-            for (let q = 0; q < N; q++) {
-              const z = gz0 + q * dz;
-              let b1 = 1e9, b2 = 1e9;
-              for (let r = 0; r < s1.n; r++) {
-                const rx = x-s1.ax[r], ry = y-s1.ay[r], rz = z-s1.az[r];
-                let t = (rx*s1.bx[r] + ry*s1.by[r] + rz*s1.bz[r]) * s1.il2[r];
+        const sAx = new Float32Array(ax), sAy = new Float32Array(ay), sAz = new Float32Array(az_);
+        const sBx = new Float32Array(bx), sBy = new Float32Array(by), sBz = new Float32Array(bz);
+        const sIl2 = new Float32Array(il2), sn = ax.length;
+        for (let iu = 0; iu < M; iu++) {
+          const x = (iu / M) * Lxy;
+          for (let iv = 0; iv < M; iv++) {
+            const y = (iv / M) * Lxy;
+            const off = (iu * M + iv) * M;
+            for (let iw = 0; iw < M; iw++) {
+              const z = (iw / M) * Lz;
+              let b1 = 1e9;
+              for (let r = 0; r < sn; r++) {
+                const rx = x-sAx[r], ry = y-sAy[r], rz = z-sAz[r];
+                let t = (rx*sBx[r] + ry*sBy[r] + rz*sBz[r]) * sIl2[r];
                 if (t < 0) t = 0; else if (t > 1) t = 1;
-                const ex = Math.abs(rx - t*s1.bx[r]), ey = Math.abs(ry - t*s1.by[r]), ez = Math.abs(rz - t*s1.bz[r]);
+                const ex = Math.abs(rx - t*sBx[r]), ey = Math.abs(ry - t*sBy[r]), ez = Math.abs(rz - t*sBz[r]);
                 const d = metMode === 0 ? (ex + ey + wz*ez) : (metMode === 1 ? (Math.sqrt(ex*ex+ey*ey) + wz*ez) : (ex*ex+ey*ey+wz*wz*ez*ez));
                 if (d < b1) b1 = d;
               }
-              for (let r = 0; r < s2.n; r++) {
-                const rx = x-s2.ax[r], ry = y-s2.ay[r], rz = z-s2.az[r];
-                let t = (rx*s2.bx[r] + ry*s2.by[r] + rz*s2.bz[r]) * s2.il2[r];
-                if (t < 0) t = 0; else if (t > 1) t = 1;
-                const ex = Math.abs(rx - t*s2.bx[r]), ey = Math.abs(ry - t*s2.by[r]), ez = Math.abs(rz - t*s2.bz[r]);
-                const d = metMode === 0 ? (ex + ey + wz*ez) : (metMode === 1 ? (Math.sqrt(ex*ex+ey*ey) + wz*ez) : (ex*ex+ey*ey+wz*wz*ez*ez));
-                if (d < b2) b2 = d;
-              }
-              raw[off + q] = metMode === 2 ? (Math.sqrt(b1) - Math.sqrt(b2)) : (b1 - b2);
+              d1Grid[off + iw] = metMode === 2 ? Math.sqrt(b1) : b1;
             }
           }
         }
       } else {
-        const n1x=[], n1y=[], n1z=[], n2x=[], n2y=[], n2z=[];
-        const padX = Lxy * 0.55, padZ = Lz * 0.55;
+        const n1x=[], n1y=[], n1z=[];
         for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) for (const oz of [-1, 0, 1]) {
           for (const u of D1_UNIT) {
-            const px = (u[0]+ox)*Lxy, py = (u[1]+oy)*Lxy, pz = (u[2]+oz)*Lz;
-            if (px >= x0-padX && px <= x1+padX && py >= y0-padX && py <= y1+padX && pz >= z0-padZ && pz <= z1+padZ) {
-              n1x.push(px); n1y.push(py); n1z.push(pz);
-            }
-          }
-          for (const u of D2_UNIT) {
-            const px = (u[0]+ox)*Lxy, py = (u[1]+oy)*Lxy, pz = (u[2]+oz)*Lz;
-            if (px >= x0-padX && px <= x1+padX && py >= y0-padX && py <= y1+padX && pz >= z0-padZ && pz <= z1+padZ) {
-              n2x.push(px); n2y.push(py); n2z.push(pz);
+            const uu = u[0]+ox, vv = u[1]+oy, ww = u[2]+oz;
+            if (uu >= -0.55 && uu <= 1.55 && vv >= -0.55 && vv <= 1.55 && ww >= -0.55 && ww <= 1.55) {
+              n1x.push(uu*Lxy); n1y.push(vv*Lxy); n1z.push(ww*Lz);
             }
           }
         }
         const f1x = new Float32Array(n1x), f1y = new Float32Array(n1y), f1z = new Float32Array(n1z), m1 = f1x.length;
-        const f2x = new Float32Array(n2x), f2y = new Float32Array(n2y), f2z = new Float32Array(n2z), m2 = f2x.length;
-        for (let i = 0; i < N; i++) {
-          const x = gx0 + i * dx;
-          for (let j = 0; j < N; j++) {
-            const y = gy0 + j * dy;
-            const off = (i * N + j) * N;
-            for (let q = 0; q < N; q++) {
-              const z = gz0 + q * dz;
-              let b1 = 1e9, b2 = 1e9;
+        for (let iu = 0; iu < M; iu++) {
+          const x = (iu / M) * Lxy;
+          for (let iv = 0; iv < M; iv++) {
+            const y = (iv / M) * Lxy;
+            const off = (iu * M + iv) * M;
+            for (let iw = 0; iw < M; iw++) {
+              const z = (iw / M) * Lz;
+              let b1 = 1e9;
               if (metMode === 0) {
                 for (let r = 0; r < m1; r++) {
                   const d = Math.abs(x-f1x[r]) + Math.abs(y-f1y[r]) + wz*Math.abs(z-f1z[r]);
                   if (d < b1) b1 = d;
-                }
-                for (let r = 0; r < m2; r++) {
-                  const d = Math.abs(x-f2x[r]) + Math.abs(y-f2y[r]) + wz*Math.abs(z-f2z[r]);
-                  if (d < b2) b2 = d;
                 }
               } else if (metMode === 1) {
                 for (let r = 0; r < m1; r++) {
@@ -724,105 +1174,165 @@
                   const d = Math.sqrt(a*a + b*b) + wz*Math.abs(z-f1z[r]);
                   if (d < b1) b1 = d;
                 }
-                for (let r = 0; r < m2; r++) {
-                  const a = x-f2x[r], b = y-f2y[r];
-                  const d = Math.sqrt(a*a + b*b) + wz*Math.abs(z-f2z[r]);
-                  if (d < b2) b2 = d;
-                }
               } else {
                 for (let r = 0; r < m1; r++) {
                   const a = x-f1x[r], b = y-f1y[r], c = wz*(z-f1z[r]);
                   const d = a*a + b*b + c*c;
                   if (d < b1) b1 = d;
                 }
-                for (let r = 0; r < m2; r++) {
-                  const a = x-f2x[r], b = y-f2y[r], c = wz*(z-f2z[r]);
-                  const d = a*a + b*b + c*c;
-                  if (d < b2) b2 = d;
-                }
-                b1 = Math.sqrt(b1); b2 = Math.sqrt(b2);
+                b1 = Math.sqrt(b1);
               }
-              raw[off + q] = b1 - b2;
+              d1Grid[off + iw] = b1;
             }
           }
         }
       }
+
+      for (let iu = 0; iu < M; iu++) {
+        const iu2 = (iu + halfM) % M;
+        for (let iv = 0; iv < M; iv++) {
+          const iv2 = (iv + halfM) % M;
+          const off1 = (iu * M + iv) * M;
+          const off2 = (iu2 * M + iv2) * M;
+          for (let iw = 0; iw < M; iw++) {
+            rawUnit[off1 + iw] = d1Grid[off1 + iw] - d1Grid[off2 + ((iw + halfM) % M)];
+          }
+        }
+      }
+
+      // Periodic trilinear sample into the full 40×40×(40|44) grid
+      const invLxy = 1.0 / Lxy, invLz = 1.0 / Lz;
+      for (let i = 0; i < nx; i++) {
+        const fx = ((((gx0 + i * dx) - x0) * invLxy) % 1 + 1) % 1 * M;
+        const i0 = Math.floor(fx) % M, i1 = (i0 + 1) % M, tx = fx - Math.floor(fx), tx0 = 1 - tx;
+        for (let j = 0; j < ny; j++) {
+          const fy = ((((gy0 + j * dy) - y0) * invLxy) % 1 + 1) % 1 * M;
+          const j0 = Math.floor(fy) % M, j1 = (j0 + 1) % M, ty = fy - Math.floor(fy), ty0 = 1 - ty;
+          const o00 = (i0 * M + j0) * M, o01 = (i0 * M + j1) * M;
+          const o10 = (i1 * M + j0) * M, o11 = (i1 * M + j1) * M;
+          const off = (i * ny + j) * nz;
+          for (let q = 0; q < nz; q++) {
+            const fz = ((((gz0 + q * dz) - zLat0) * invLz) % 1 + 1) % 1 * M;
+            const k0 = Math.floor(fz) % M, k1 = (k0 + 1) % M, tz = fz - Math.floor(fz), tz0 = 1 - tz;
+            const c00 = rawUnit[o00 + k0] * tz0 + rawUnit[o00 + k1] * tz;
+            const c01 = rawUnit[o01 + k0] * tz0 + rawUnit[o01 + k1] * tz;
+            const c10 = rawUnit[o10 + k0] * tz0 + rawUnit[o10 + k1] * tz;
+            const c11 = rawUnit[o11 + k0] * tz0 + rawUnit[o11 + k1] * tz;
+            raw[off + q] = (c00 * ty0 + c01 * ty) * tx0 + (c10 * ty0 + c11 * ty) * tx;
+          }
+        }
+      }
+
       const halfT = 0.5 * p.thick;
-      for (let i = 0; i < N; i++) {
+      for (let i = 0; i < nx; i++) {
         const x = gx0 + i * dx;
         const bx = Math.max(x0 - x, x - x1);
-        const im = Math.max(0, i-1), ip = Math.min(N-1, i+1);
+        const im = Math.max(0, i-1), ip = Math.min(nx-1, i+1);
         const sx_ = (ip - im) * dx;
-        for (let j = 0; j < N; j++) {
+        for (let j = 0; j < ny; j++) {
           const y = gy0 + j * dy;
           const by = Math.max(y0 - y, y - y1);
-          const jm = Math.max(0, j-1), jp = Math.min(N-1, j+1);
+          const jm = Math.max(0, j-1), jp = Math.min(ny-1, j+1);
           const sy_ = (jp - jm) * dy;
-          for (let q = 0; q < N; q++) {
+          const bxy = Math.max(bx, by);
+          for (let q = 0; q < nz; q++) {
             const z = gz0 + q * dz;
-            const bz = Math.max(z0 - z, z - z1);
-            const qm = Math.max(0, q-1), qp = Math.min(N-1, q+1);
+            const bBox = Math.max(bxy, Math.max(z0 - z, z - z1));
+            const qm = Math.max(0, q-1), qp = Math.min(nz-1, q+1);
             const sz_ = (qp - qm) * dz;
-            const idx = (i * N + j) * N + q;
-            const gx = (raw[(ip*N+j)*N+q] - raw[(im*N+j)*N+q]) / sx_;
-            const gy = (raw[(i*N+jp)*N+q] - raw[(i*N+jm)*N+q]) / sy_;
-            const gz = (raw[(i*N+j)*N+qp] - raw[(i*N+j)*N+qm]) / sz_;
+            const idx = (i * ny + j) * nz + q;
+            const gx = (raw[(ip*ny+j)*nz+q] - raw[(im*ny+j)*nz+q]) / sx_;
+            const gy = (raw[(i*ny+jp)*nz+q] - raw[(i*ny+jm)*nz+q]) / sy_;
+            const gz = (raw[(i*ny+j)*nz+qp] - raw[(i*ny+j)*nz+qm]) / sz_;
             const gm = Math.hypot(gx, gy, gz) + 1e-6;
             const sd = raw[idx] / gm;
+            if (sdGrid) sdGrid[idx] = sd;
             const val = p.mode === "sheet" ? (Math.abs(sd) - halfT) : (sd + (p.thick - 1.0) * 1.4 - 0.5);
-            phi[idx] = Math.max(val, Math.max(bx, Math.max(by, bz)));
+            let fVal = Math.max(val, bBox);
+            if (baseplate) {
+              const phiBase = Math.max(bxy, Math.max(z0 - z, z - zLat0));
+              if (phiBase < fVal) fVal = phiBase;
+            }
+            phi[idx] = fVal;
           }
         }
       }
     } else {
-      // Strut-based Chiral X / Chiral Woven with Z-locked rounded diamond ◇ or round ●
+      // Strut-based Chiral X / Chiral Woven tiled in 40×40×40 mm with Z-locked rounded diamond ◇ or round ●
+      const pitch = Lxy;
       const cellZ = pitch * p.az;
-      const curves = buildStrutPolylines(fam, p, pitch, cellZ);
+      const curves = buildStrutPolylines(fam, p, x0, zLat0, BOX, pitch, cellZ, baseplate);
       const isDiamond = p.profile === "diamond";
       const hw = p.w, hh = p.h;
       const invW = 1 / hw, invH = 1 / hh;
       const normD = Math.hypot(invW, invH);
       const cornerR = isDiamond ? 0.38 : 0.0;
-      const kBlend = fam === "chiral_x" ? p.smin : 1.4;
+      const kBlend = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * pitch);
+      const padXY = hw + kBlend + 0.6;
+      const padZ = hh + kBlend + 0.6;
 
-      // Precompute segment frames
+      // Precompute segment frames (skipping segments completely outside the clip box)
       const segs = [];
       for (const c of curves) {
         for (let s = 0; s < c.length - 1; s++) {
           const a = c[s], b = c[s + 1];
+          const minx = Math.min(a[0],b[0]) - padXY, maxx = Math.max(a[0],b[0]) + padXY;
+          const miny = Math.min(a[1],b[1]) - padXY, maxy = Math.max(a[1],b[1]) + padXY;
+          const minz = Math.min(a[2],b[2]) - padZ,  maxz = Math.max(a[2],b[2]) + padZ;
+          if (maxx < gx0 || minx > gx1 || maxy < gy0 || miny > gy1 || maxz < gz0 || minz > gz1) continue;
           const abx = b[0]-a[0], aby = b[1]-a[1], abz = b[2]-a[2];
           const l2 = abx*abx + aby*aby + abz*abz + 1e-9;
           const invL = 1 / Math.sqrt(l2);
           const tx = abx*invL, ty = aby*invL, tz = abz*invL;
-          // u = normalize(t x Z) = normalize(ty, -tx, 0)
           let ux = ty, uy = -tx, ul = Math.hypot(ux, uy);
           if (ul < 1e-4) { ux = 1; uy = 0; } else { ux /= ul; uy /= ul; }
-          // v = u x t
           const vx = uy*tz, vy = -ux*tz, vz = ux*ty - uy*tx;
           segs.push({
             ax: a[0], ay: a[1], az: a[2],
-            abx, aby, abz, l2, tx, ty, tz, ux, uy, vx, vy, vz,
-            minx: Math.min(a[0],b[0]) - hw - 4.5, maxx: Math.max(a[0],b[0]) + hw + 4.5,
-            miny: Math.min(a[1],b[1]) - hw - 4.5, maxy: Math.max(a[1],b[1]) + hw + 4.5,
-            minz: Math.min(a[2],b[2]) - hh - 4.5, maxz: Math.max(a[2],b[2]) + hh + 4.5,
+            abx, aby, abz, l2, ux, uy, vx, vy, vz,
+            minx, maxx, miny, maxy, minz, maxz
           });
         }
       }
 
-      phi.fill(100.0);
-      for (let i = 0; i < N; i++) {
+      // Coarse 8×8×8 spatial acceleration grid
+      const BG = 8;
+      const buckets = new Array(BG * BG * BG);
+      for (let bi = 0; bi < buckets.length; bi++) buckets[bi] = [];
+      const bInvX = BG / (gx1 - gx0), bInvY = BG / (gy1 - gy0), bInvZ = BG / (gz1 - gz0);
+      for (let si = 0; si < segs.length; si++) {
+        const sg = segs[si];
+        const ix0 = Math.max(0, Math.min(BG - 1, Math.floor((sg.minx - gx0) * bInvX)));
+        const ix1 = Math.max(0, Math.min(BG - 1, Math.floor((sg.maxx - gx0) * bInvX)));
+        const iy0 = Math.max(0, Math.min(BG - 1, Math.floor((sg.miny - gy0) * bInvY)));
+        const iy1 = Math.max(0, Math.min(BG - 1, Math.floor((sg.maxy - gy0) * bInvY)));
+        const iz0 = Math.max(0, Math.min(BG - 1, Math.floor((sg.minz - gz0) * bInvZ)));
+        const iz1 = Math.max(0, Math.min(BG - 1, Math.floor((sg.maxz - gz0) * bInvZ)));
+        for (let bx_ = ix0; bx_ <= ix1; bx_++)
+          for (let by_ = iy0; by_ <= iy1; by_++)
+            for (let bz_ = iz0; bz_ <= iz1; bz_++)
+              buckets[(bx_ * BG + by_) * BG + bz_].push(si);
+      }
+
+      const halfR = 0.5 * (hw + hh);
+      for (let i = 0; i < nx; i++) {
         const x = gx0 + i * dx;
         const bx = Math.max(x0 - x, x - x1);
-        for (let j = 0; j < N; j++) {
+        const bi = Math.max(0, Math.min(BG - 1, Math.floor((x - gx0) * bInvX)));
+        for (let j = 0; j < ny; j++) {
           const y = gy0 + j * dy;
           const by = Math.max(y0 - y, y - y1);
-          const off = (i * N + j) * N;
-          for (let q = 0; q < N; q++) {
+          const bxy = Math.max(bx, by);
+          const bj = Math.max(0, Math.min(BG - 1, Math.floor((y - gy0) * bInvY)));
+          const off = (i * ny + j) * nz;
+          for (let q = 0; q < nz; q++) {
             const z = gz0 + q * dz;
-            const bz = Math.max(z0 - z, z - z1);
+            const bBox = Math.max(bxy, Math.max(z0 - z, z - z1));
+            const bq = Math.max(0, Math.min(BG - 1, Math.floor((z - gz0) * bInvZ)));
+            const list = buckets[(bi * BG + bj) * BG + bq];
             let dAcc = 100.0;
-            for (let s = 0; s < segs.length; s++) {
-              const sg = segs[s];
+            for (let li = 0; li < list.length; li++) {
+              const sg = segs[list[li]];
               if (x < sg.minx || x > sg.maxx || y < sg.miny || y > sg.maxy || z < sg.minz || z > sg.maxz) continue;
               const rx = x - sg.ax, ry = y - sg.ay, rz = z - sg.az;
               let proj = (rx*sg.abx + ry*sg.aby + rz*sg.abz) / sg.l2;
@@ -834,25 +1344,30 @@
                 const bC = Math.abs(dfx*sg.vx + dfy*sg.vy + dfz*sg.vz);
                 d = (aC*invW + bC*invH - 1.0) / normD - cornerR;
               } else {
-                d = Math.hypot(dfx, dfy, dfz) - 0.5*(hw + hh);
+                d = Math.hypot(dfx, dfy, dfz) - halfR;
               }
               dAcc = smin(dAcc, d, kBlend);
             }
-            phi[off + q] = Math.max(dAcc, Math.max(bx, Math.max(by, bz)));
+            let fVal = Math.max(dAcc, bBox);
+            if (baseplate) {
+              const phiBase = Math.max(bxy, Math.max(z0 - z, z - zLat0));
+              if (phiBase < fVal) fVal = phiBase;
+            }
+            phi[off + q] = fVal;
           }
         }
       }
     }
 
-    // Measure relative density from inside voxel fraction
+    // Measure relative density from inside voxel fraction (40×40×40 lattice zone only)
     let inCnt = 0, totCnt = 0;
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < nx; i++) {
       const x = gx0 + i * dx; if (x < x0 || x > x1) continue;
-      for (let j = 0; j < N; j++) {
+      for (let j = 0; j < ny; j++) {
         const y = gy0 + j * dy; if (y < y0 || y > y1) continue;
-        const off = (i * N + j) * N;
-        for (let q = 0; q < N; q++) {
-          const z = gz0 + q * dz; if (z < z0 || z > z1) continue;
+        const off = (i * ny + j) * nz;
+        for (let q = 0; q < nz; q++) {
+          const z = gz0 + q * dz; if (z < zLat0 || z > z1) continue;
           totCnt++;
           if (phi[off + q] < 0) inCnt++;
         }
@@ -860,9 +1375,11 @@
     }
     const relDens = totCnt > 0 ? (100 * inCnt / totCnt) : 0;
 
-    const mesh = extractIsosurface(phi, N, N, N, gx0, gx1, gy0, gy1, gz0, gz1);
+    const mesh = sdGrid
+      ? extractSheetIsosurface(sdGrid, 0.5 * p.thick, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1, x0, x1, y0, y1, z0, z1, zLat0, baseplate)
+      : extractIsosurface(phi, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1);
 
-    // Measure overhang / verticality angle breakdown (excluding outer box trim caps!)
+    // Measure overhang / verticality angle breakdown (excluding outer box trim caps & baseplate!)
     const pos = mesh.pos, nrm = mesh.nrm;
     const capTol = dx * 0.85;
     let aTot = 0, aLt45 = 0, aMid = 0, aHi = 0, aVert = 0, aDown = 0, aDownLt45 = 0;
@@ -871,6 +1388,7 @@
       const cx_ = (pos[o]+pos[o+3]+pos[o+6])/3;
       const cy_ = (pos[o+1]+pos[o+4]+pos[o+7])/3;
       const cz_ = (pos[o+2]+pos[o+5]+pos[o+8])/3;
+      if (baseplate && cz_ < zLat0 + capTol) continue;
       const nx_ = nrm[o], ny_ = nrm[o+1], nz_ = nrm[o+2];
       const isCap =
         ((Math.abs(cx_-x0)<capTol || Math.abs(cx_-x1)<capTol) && Math.abs(nx_)>0.94) ||
@@ -906,6 +1424,7 @@
     return {
       rawPos: pos, dispPos, nrm, triCount: mesh.triCount,
       zMin: (z0 - cz0) * (2 / scale), zMax: (z1 - cz0) * (2 / scale),
+      baseNormZ: baseplate ? ((zLat0 - cz0) * (2 / scale)) : -2.0,
       realZMin: z0, realZMax: z1,
       dims: [+(x1-x0).toFixed(1), +(y1-y0).toFixed(1), +(z1-z0).toFixed(1)],
       stats: {
@@ -973,6 +1492,7 @@
     varying vec3 vNrm;
     varying vec3 vWorldPos;
     uniform float uZCut;
+    uniform float uBaseZ;
     uniform int uMode;
     uniform mat3 uViewRot;
     void main() {
@@ -985,7 +1505,9 @@
       vec3 l2 = normalize(vec3(-0.6, -0.3, 0.4));
       float diff = 0.28 + 0.60 * max(dot(nv, l1), 0.0) + 0.24 * max(dot(nv, l2), 0.0);
       vec3 base;
-      if (uMode == 0) {
+      if (vWorldPos.z < uBaseZ) {
+        base = vec3(0.42, 0.47, 0.54);
+      } else if (uMode == 0) {
         if (beta < 45.0) base = vec3(0.95, 0.28, 0.26);
         else if (beta < 75.0) base = vec3(0.22, 0.80, 0.40);
         else base = vec3(0.28, 0.58, 0.96);
@@ -1011,19 +1533,20 @@
   const uMVP = gl.getUniformLocation(prog, "uMVP");
   const uViewRot = gl.getUniformLocation(prog, "uViewRot");
   const uZCut = gl.getUniformLocation(prog, "uZCut");
+  const uBaseZ = gl.getUniformLocation(prog, "uBaseZ");
   const uMode = gl.getUniformLocation(prog, "uMode");
   const posBuf = gl.createBuffer();
   const nrmBuf = gl.createBuffer();
   gl.enable(gl.DEPTH_TEST);
 
   let meshData = null;
-  let colorMode = 0, isOrtho = false, zCutFrac = 1.0;
-  let yaw = -0.68, pitch = 0.42, dist = 3.1, panX = 0, panY = 0, autoSpin = false, anim = null;
+  let colorMode = 0, isOrtho = true, zCutFrac = 1.0, descExpanded = false;
+  let yaw = -0.68, pitch = 0.42, dist = 3.1, panX = 0, panY = 0, anim = null;
 
   function rebuild() {
     const pill = document.getElementById("status-pill");
     pill.textContent = "Przeliczam siatkę…";
-    meshData = buildFieldAndMesh(curFam, params, gridN);
+    meshData = buildFieldAndMesh(curFam, params, gridN, useBaseplate);
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
     gl.bufferData(gl.ARRAY_BUFFER, meshData.dispPos, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(aPos);
@@ -1039,10 +1562,10 @@
     document.getElementById("stats-grid").innerHTML = `
       <div class="stat"><span class="k">Gęstość wzgl.</span><span class="v">${st.relDens}%</span></div>
       <div class="stat"><span class="k">Wymiary [mm]</span><span class="v" style="font-size:11px">${meshData.dims.join("×")}</span></div>
-      <div class="stat"><span class="k">Zwis dół &lt;45°</span><span class="v" style="color:${st.downLt45<5?'#3fb950':(st.downLt45<12?'#d29922':'#f85149')}">${st.downLt45}%</span></div>
-      <div class="stat"><span class="k">Pion 85–90°</span><span class="v" style="color:${st.vert<5?'#3fb950':'#58a6ff'}">${st.vert}%</span></div>
-      <div class="stat"><span class="k">Pasmo 45–75°</span><span class="v" style="color:#3fb950">${st.mid}%</span></div>
       <div class="stat"><span class="k">Czas generacji</span><span class="v">${st.ms} ms</span></div>
+      <div class="stat"><span class="k">Zwis dół &lt;45°</span><span class="v" style="color:${st.downLt45<5?'#3fb950':(st.downLt45<12?'#d29922':'#f85149')}">${st.downLt45}%</span></div>
+      <div class="stat"><span class="k">Pasmo 45–75°</span><span class="v" style="color:#3fb950">${st.mid}%</span></div>
+      <div class="stat"><span class="k">Pion 85–90° / ≥75°</span><span class="v" style="color:${st.vert<5?'#3fb950':'#58a6ff'}">${st.vert}% <small style="font-weight:400;font-size:10px;color:var(--muted)">/ ${st.hi}%</small></span></div>
     `;
     document.getElementById("angle-bar").innerHTML = `
       <div class="seg-red" style="width:${st.lt45}%"></div>
@@ -1060,7 +1583,23 @@
 
   function renderControls() {
     const f = FAMILIES[curFam];
-    document.getElementById("fam-desc").textContent = f.desc;
+    const descBox = document.getElementById("fam-desc");
+    descBox.classList.toggle("expanded", descExpanded);
+    descBox.innerHTML =
+      `<div class="desc-head" id="desc-head">` +
+        `<span class="desc-title">${f.desc.title}</span>` +
+        `<button type="button" class="desc-toggle" id="btn-desc-toggle">${descExpanded ? "Zwiń ▴" : "Wzór i parametry ▾"}</button>` +
+      `</div>` +
+      `<div>${f.desc.geo}</div>` +
+      `<div class="desc-more">` +
+        `<div><b>Wzór:</b> ${f.desc.formula}</div>` +
+        `<div><b>Parametry:</b> ${f.desc.params}</div>` +
+      `</div>`;
+    document.getElementById("desc-head").onclick = () => {
+      descExpanded = !descExpanded;
+      descBox.classList.toggle("expanded", descExpanded);
+      document.getElementById("btn-desc-toggle").textContent = descExpanded ? "Zwiń ▴" : "Wzór i parametry ▾";
+    };
     const box = document.getElementById("param-controls");
     box.innerHTML = "";
     for (const c of f.controls) {
@@ -1109,23 +1648,30 @@
       document.querySelectorAll(".fam-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       curFam = btn.dataset.fam;
-      params = { ...FAMILIES[curFam].defaults };
+      params = getFamilyDefaults(curFam);
       renderControls();
       rebuild();
     };
   });
 
   document.getElementById("res-fast").onclick = () => {
-    gridN = 34; document.getElementById("res-fast").classList.add("active");
+    gridN = 48; document.getElementById("res-fast").classList.add("active");
     document.getElementById("res-high").classList.remove("active"); rebuild();
   };
   document.getElementById("res-high").onclick = () => {
-    gridN = 48; document.getElementById("res-high").classList.add("active");
+    gridN = 80; document.getElementById("res-high").classList.add("active");
     document.getElementById("res-fast").classList.remove("active"); rebuild();
+  };
+  document.getElementById("btn-baseplate").onclick = e => {
+    useBaseplate = !useBaseplate;
+    e.target.classList.toggle("active", useBaseplate);
+    e.target.textContent = `Baseplate 4 mm: ${useBaseplate ? "WŁ" : "WYŁ"}`;
+    document.getElementById("btn-export-stl").textContent = `⬇ Pobierz STL (${useBaseplate ? "40×40×44" : "40×40×40"})`;
+    rebuild();
   };
   document.getElementById("btn-export-stl").onclick = () => {
     if (!meshData) return;
-    downloadBinarySTL(meshData, `${curFam}_custom.stl`);
+    downloadBinarySTL(meshData, `${curFam}_${useBaseplate ? "40x40x44_bp4mm" : "40x40x40"}.stl`);
   };
   document.getElementById("mode-angle").onclick = () => {
     colorMode = 0; document.getElementById("mode-angle").classList.add("active");
@@ -1144,12 +1690,29 @@
     document.getElementById("proj-persp").classList.remove("active");
   };
   document.getElementById("zcut").oninput = e => { zCutFrac = e.target.value / 100; updateCutLabel(); };
-  document.getElementById("btn-reset").onclick = () => {
-    anim = null; yaw = -0.68; pitch = 0.42; dist = 3.1; panX = 0; panY = 0;
-    zCutFrac = 1.0; document.getElementById("zcut").value = 100; updateCutLabel();
+  let saveToastTimer = null;
+  document.getElementById("btn-save-defaults").onclick = e => {
+    const btn = e.currentTarget;
+    customDefaults[curFam] = { ...params };
+    try { localStorage.setItem(DEFAULTS_STORAGE_KEY, JSON.stringify(customDefaults)); } catch (_) {}
+    btn.classList.add("active");
+    btn.textContent = "Zapisano ✓";
+    clearTimeout(saveToastTimer);
+    saveToastTimer = setTimeout(() => {
+      btn.classList.remove("active");
+      btn.textContent = "Zapisz domyślne";
+    }, 1300);
   };
-  document.getElementById("btn-spin").onclick = e => {
-    autoSpin = !autoSpin; e.target.textContent = `Auto-obrót: ${autoSpin ? "WŁ" : "WYŁ"}`;
+  document.getElementById("btn-reset-defaults").onclick = e => {
+    if (e.shiftKey) {
+      delete customDefaults[curFam];
+      try { localStorage.setItem(DEFAULTS_STORAGE_KEY, JSON.stringify(customDefaults)); } catch (_) {}
+      params = { ...FAMILIES[curFam].defaults };
+    } else {
+      params = getFamilyDefaults(curFam);
+    }
+    renderControls();
+    rebuild();
   };
 
   // ---- ViewCube + Camera Matrices ----
@@ -1232,13 +1795,13 @@
     const tp=Math.max(-1.55,Math.min(1.55,Math.asin(Math.max(-1,Math.min(1,vz)))));
     let ty=Math.hypot(vx,vy)>0.01?Math.atan2(-vx,-vy):yaw;
     let dy=ty-yaw; while(dy>Math.PI)dy-=2*Math.PI; while(dy<-Math.PI)dy+=2*Math.PI;
-    autoSpin=false; document.getElementById("btn-spin").textContent="Auto-obrót: WYŁ";
     anim={sy:yaw,ey:yaw+dy,sp:pitch,ep:tp,t0:performance.now(),dur:260};
   });
 
   let drag=false, panM=false, lx=0, ly=0;
   canvas.addEventListener("contextmenu",e=>e.preventDefault());
-  canvas.addEventListener("mousedown",e=>{anim=null;drag=true;panM=(e.button===2||e.shiftKey);lx=e.clientX;ly=e.clientY;});
+  canvas.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
+  canvas.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault();anim=null;drag=true;panM=(e.button===1||e.button===2||e.shiftKey);lx=e.clientX;ly=e.clientY;});
   window.addEventListener("mouseup",()=>drag=false);
   window.addEventListener("mousemove",e=>{
     if(!drag)return; const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
@@ -1248,7 +1811,6 @@
 
   function render(now){
     if(anim){const t=Math.min(1,(now-anim.t0)/anim.dur), e=1-Math.pow(1-t,3); yaw=anim.sy+(anim.ey-anim.sy)*e; pitch=anim.sp+(anim.ep-anim.sp)*e; if(t>=1)anim=null;}
-    else if(autoSpin) yaw+=0.008;
     const dpr=Math.min(window.devicePixelRatio||1,2), w=Math.floor(canvas.clientWidth*dpr), h=Math.floor(canvas.clientHeight*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     gl.viewport(0,0,w,h); gl.clearColor(0.055,0.070,0.095,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -1260,11 +1822,66 @@
       gl.uniformMatrix4fv(uMVP,false,mat4Mul(P,MV));
       gl.uniformMatrix3fv(uViewRot,false,new Float32Array([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]));
       gl.uniform1f(uZCut, meshData.zMin + zCutFrac*(meshData.zMax-meshData.zMin) + 0.001);
+      gl.uniform1f(uBaseZ, meshData.baseNormZ);
       gl.uniform1i(uMode, colorMode);
       gl.drawArrays(gl.TRIANGLES,0,meshData.triCount*3);
     }
     requestAnimationFrame(render);
   }
+
+  // ---- Resizable Sidebar ----
+  (() => {
+    const sidebar = document.getElementById("sidebar");
+    const resizer = document.getElementById("sidebar-resizer");
+    const STORAGE_KEY = "tpms_sidebar_w";
+    const DEFAULT_W = 480;
+    const clampW = w => {
+      const maxW = Math.min(760, Math.floor(window.innerWidth * 0.62));
+      return Math.max(340, Math.min(maxW, Math.round(w)));
+    };
+    const applyW = w => {
+      const cw = clampW(w);
+      sidebar.style.width = cw + "px";
+      return cw;
+    };
+    try {
+      const saved = parseFloat(localStorage.getItem(STORAGE_KEY));
+      if (!Number.isNaN(saved) && saved > 0) applyW(saved);
+    } catch (_) {}
+
+    let resizing = false;
+    resizer.addEventListener("mousedown", e => {
+      e.preventDefault();
+      resizing = true;
+      resizer.classList.add("dragging");
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+    });
+    window.addEventListener("mousemove", e => {
+      if (!resizing) return;
+      applyW(e.clientX);
+    });
+    window.addEventListener("mouseup", () => {
+      if (!resizing) return;
+      resizing = false;
+      resizer.classList.remove("dragging");
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      try {
+        localStorage.setItem(STORAGE_KEY, String(parseInt(sidebar.style.width, 10) || DEFAULT_W));
+      } catch (_) {}
+    });
+    resizer.addEventListener("dblclick", () => {
+      const cw = applyW(DEFAULT_W);
+      try {
+        localStorage.setItem(STORAGE_KEY, String(cw));
+      } catch (_) {}
+    });
+    window.addEventListener("resize", () => {
+      const cur = parseFloat(sidebar.style.width) || sidebar.getBoundingClientRect().width || DEFAULT_W;
+      applyW(cur);
+    });
+  })();
 
   renderControls();
   rebuild();
