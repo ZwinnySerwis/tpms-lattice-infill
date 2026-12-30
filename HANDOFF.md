@@ -134,3 +134,60 @@ Dokończenie fazy doboru i parametryzacji w 100% samonośnych, wysoce sprężyst
 
 ### Paste prompt
 > Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-29 16:53) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: dodania Tri-Schwarz-P (i opcjonalnie Tri-Gyroid) do viewer/parametric_studio.html, zapisania zaktualizowanych presetów OGD i Voronoi Skeletal oraz przejścia do próbek pod PETG i SLM.
+
+---
+
+## 2026-12-30
+
+### For the next agent
+Read this file first — **only the latest dated section** is current. Older sections are history. Then skim the files in **Read next**. Do not re-litigate closed decisions. Continue from **Next**.
+
+### Goal
+Dokończenie dostrajania w 100% samonośnych, sprężystych i udaroodpornych struktur wypełnienia 3D (`40×40×40 mm` + opcjonalny `baseplate 4 mm` → `40×40×44 mm`) dla **PETG (FDM)** i **metalu SLM**, wyeksportowanie produkcyjnych próbek STL i przeprowadzenie porównawczych testów druku / FEA (płaski początek $\sigma(\varepsilon)$, minimalna koncentracja naprężeń, brak dużych czerwonych pól mostków `<45°`).
+
+### Closed decisions
+- **7 rodzin parametrycznych w `viewer/parametric_studio.html`**, wszystkie kafelkowane w stałej bryle testowej **`40×40×40 mm`** (`1×1 / 2×2 / 3×3`, `X,Y ∈ [-20, 20]`, `Z ∈ [0, 40]`):
+  1. **Ostry Schwarz-P (`tri_p`)**
+  2. **Ostry Diament (`ogd`)** *(przemianowany z `OGD · Diament TPMS` dla spójności nazw)*
+  3. **Ostry Gyroid (`tri_gyroid`)** — z tłumieniem członów Z (`γ_z`, dom. `0.55`) i ostrzeniem kalenic (`1 − 0.85·gothic`, dom. `gothic = 0.85`, `k = 0.00`)
+  4. **Ostry Fischer-Koch S (`tri_fks`)** — z tłumieniem członu `C_k(2k_z z)` (`γ_z`, dom. `0.35`) i ostrzeniem kalenic (`1 − 0.85·gothic`, dom. `gothic = 0.80`, `k = 0.00`)
+  5. **Voronoi D1/D2 (`l1`)** — okresowo prekomputowany (`D1` + przesunięcie `(½,½,½)`), domyślnie `Skeletal`, `Pręty D1/D2`, `L2`, `wz = 0.80`, `α_z = 1.75`, `t = 3.0 mm`
+  6. **Chiral X (`chiral_x`)** — przekrój romb `◇` / koło, `swirl` w `%` rozstawu komórki (`10.5%`), przeciwbieżne XY
+  7. **Chiral Woven (`chiral_woven`)** — czysta translacja w XY (zgodnie z `input/tpms_Woven.step`, zero zderzeń sąsiednich komórek w `3×3`), odbicie lustrzane co warstwę Z (`(-1)^iz`), `bow` w `%` rozstawu (`25%`), skalowany `kBlend = min(0.35·w, 0.05·pitch)`
+- **Kluczowe kryterium drukowalności (doprecyzowane przez Michała):** nie wystarczy sam łączny `%` zwisu `<45°` — krytyczne jest **pole powierzchni pojedynczego ciągłego czerwonego mostka** (np. `8%` zwisu skupione w dużych płatach w `F-KS` uniemożliwiało druk).
+- **Standard eksportu próbek:** bryła `40×40×40 mm` bez podstawki lub **`40×40×44 mm`** z opcjonalnym **baseplate `4 mm`** (domyślnie WYŁ, po włączeniu eksportowany jako jedna szczelna bryła STL `*_40x40x44_bp4mm.stl`, nie zafałszowuje metryk siatki).
+- **Ustalenia UI `viewer/parametric_studio.html`:**
+  - Domyślna szerokość panelu bocznego `480px` z płynną regulacją uchwytem (`340–760 px`, dwuklik = `480px`, `localStorage`) i skalowaniem pionowym na `100vh`.
+  - Domyślny rzut: **Ortogonalny**; pan pod **MMB** (bez Shift); blok `Kamera (Reset / Auto-obrót)` usunięty.
+  - Rozdzielczości: **Szybka (`48³`, domyślna)** i **Wysoka (`80³`)**.
+  - **Pomiary na żywo** nad **Parametrami geometrii**, dolny wiersz w kolejności paska procentowego (`Zwis dół <45°` · `Pasmo 45–75°` · `Pion 85–90° / ≥75°`), górny (`Gęstość wzgl.` · `Wymiary [mm]` · `Czas generacji`).
+  - **Domyślne (dla wzoru):** `Zapisz domyślne` nadpisuje punkt powrotu dla przycisku `Przywróć` (`localStorage`); `Shift+klik` na `Przywróć` resetuje do ustawień pierwotnych.
+  - **Opisy techniczne (bez ciekawostek):** domyślnie zwinięte (tylko pełna nazwa + opis słowny geometrii); po rozwinięciu widać wzór matematyczny i objaśnienie każdego parametru.
+
+### Done
+- Przebudowano kompletnie `viewer/parametric_studio.html` (100% offline, brak zewnętrznych zasobów):
+  - Dodano 3 nowe rodziny TPMS (`Ostry Schwarz-P`, `Ostry Gyroid`, `Ostry Fischer-Koch S`) + kafelkowanie wszystkich 7 rodzin do stałego `40×40×40 mm` + opcjonalny `Baseplate 4 mm` (`40×40×44 mm`).
+  - Naprawiono dziurawe ściany w `Ostry Schwarz-P` (i cienkich powłokach TPMS) przez dokładny ekstraktor `extractSheetIsosurface` z rozcinaniem czworościanów w `sd = 0` — zweryfikowane `open = 0` nawet przy ściance `0.6 mm` na `48³`.
+  - Zredukowano duże czerwone mostki w `Ostry Gyroid` (`d<45: 9.3% → 4.6%`, maks. płat `19 → 4.9 mm²`) i `Ostry Fischer-Koch S` (`d<45: 10.8% → 5.2%`, maks. płat `90 → 8.6 mm²`).
+  - Naprawiono `Chiral Woven` (odbicie lustrzane w Z + brak kolizji w XY w `3×3`, `dens 3×3: 48.4% → 19.2–30.6%`, `vert: 4.1–4.7%`, symetria `meanZ = 19.997 mm`).
+  - Przyspieszono `Voronoi D1/D2` (periodyczna komórka `D1` + trilinear) i `Chiral X/Woven` (siatka koszykowa `8×8×8`) pod płynną pracę na `48³` i `80³`.
+  - Przeprojektowano UI (panel `480px` z resizerem, 4 podpisane karty, zwijane opisy techniczne, domyślny rzut ortogonalny, MMB pan, zapisywanie domyślnych per wzór).
+- Zweryfikowano wszystkie zmiany w Node (`node --check`, komplet ID DOM, testy szczelności `open = 0`, dokładne bbox `40×40×40` i `40×40×44`, symetria `Chiral Woven`).
+
+### Next
+- Przetestować w przeglądarce po ostatnich poprawkach `Ostry Gyroid`, `Ostry Fischer-Koch S`, `Chiral Woven (3×3)` oraz `Ostry Schwarz-P` (z `Baseplate 4 mm` i przy `Wysoka 80³`) i zebrać finalne dopracowania / zapisane przez Michała presety.
+- Wyeksportować finalny zestaw próbek STL `40×40×40` / `40×40×44 mm` (w `80³` z `parametric_studio.html` lub w jeszcze wyższej rozdzielczości ze skryptów Python) pod druk testowy PETG (FDM) i metal SLM.
+- Opcjonalnie: dodać metrykę największego pojedynczego czerwonego mostka (jeśli będzie potrzebna na żywo) oraz uruchomić porównawczą symulację FEA (CalculiX) wybranych 3–4 faworytów pod kątem płaskiego początku krzywej $\sigma(\varepsilon)$ i udarności.
+
+### Read next
+- `viewer/parametric_studio.html` — główne interaktywne studio 3D (wszystkie 7 rodzin, ekstraktor `extractSheetIsosurface`, `baseplate 4 mm`, UI).
+- `input/tpms_Woven.step` — naprawiony referencyjny model Michała (36 łuków toroidalnych bez węzła centralnego, translacja XY).
+- `src/generate_sheet_prototypes.py` i `src/generate_chiral_lattices.py` — starsze generatory Python/NumPy (do ew. synchronizacji z finalnymi wzorami ze studia przy eksporcie ultra-high-res lub FEA).
+
+### Git
+- Branch: `master`
+- Last commit: `4275ee8 Upgrade parametric studio to 7 tiled 40mm families, pinhole-free sheets, baseplate, and resizable UI` (kolejny commit dopisuje ten wpis w `HANDOFF.md`)
+- Remote: pushed `https://github.com/ZwinnySerwis/tpms-lattice-infill`
+
+### Paste prompt
+> Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-30) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: przeglądu poprawionych wzorów w viewer/parametric_studio.html (Gyroid, F-KS, Chiral Woven 3×3, Ostry Schwarz-P, baseplate 4 mm) i przygotowania finalnych próbek STL pod druk testowy PETG/SLM oraz ewentualne porównanie FEA.
