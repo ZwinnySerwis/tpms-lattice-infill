@@ -754,7 +754,7 @@
         formula: `<code>C_k(k_x x) + C_k(k_x y) + C_k(k_z z) = 0</code>, gdzie <code>S_k(u) = (1−k)sin(u) + k·(2/π)arcsin(0.998·sin(u))</code>, <code>C_k(u) = S_k(u+π/2)</code>, <code>k_z = k_x/α_z</code>.`,
         params: `<code>Typ</code> = powłoka (|sd|≤t/2) lub szkielet (sd≤offset); <code>Komórki XY</code> = podział L_xy=40/n; <code>α_z</code> = rozciągnięcie osi Z; <code>k</code> = przejście sinus→trójkąt; <code>t</code> = grubość ścianki/wypełnienia.`
       },
-      defaults: { az: 1.20, k: 1.00, thick: 1.6, cells: 2, mode: "sheet" },
+      defaults: { az: 1.25, k: 0.40, thick: 1.6, cells: 3, mode: "sheet" },
       controls: [
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
         { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
@@ -770,7 +770,7 @@
         formula: `<code>C_k(k_x(x−y))·S_k(k_z z) + S_k(k_x(x+y))·C_k(k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.55·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>k</code> = ostrość fali trójkątnej; <code>gothic</code> = zwężenie kalenic w Z; <code>t</code> = grubość ścianki/wypełnienia.`
       },
-      defaults: { az: 1.50, k: 1.00, gothic: 0.00, thick: 1.8, cells: 2, mode: "sheet" },
+      defaults: { az: 1.35, k: 1.00, gothic: 0.00, thick: 1.8, cells: 2, mode: "sheet" },
       controls: [
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
         { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
@@ -787,7 +787,7 @@
         formula: `<code>S_k(k_x x)C_k(k_x y) + γ_z·[S_k(k_x y)C_k(k_z z) + S_k(k_z z)C_k(k_x x)] = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.85·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>γ_z</code> = waga członów Z (redukcja płaskich mostków); <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
       },
-      defaults: { az: 1.75, gz: 0.55, k: 0.00, gothic: 0.85, thick: 1.6, cells: 2, mode: "sheet" },
+      defaults: { az: 1.75, gz: 0.55, k: 0.00, gothic: 0.00, thick: 2.0, cells: 2, mode: "sheet" },
       controls: [
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
         { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
@@ -805,7 +805,7 @@
         formula: `<code>C_k(2k_x x)S_k(k_x y)C_k(k_z z) + C_k(k_x x)C_k(2k_x y)S_k(k_z z) + γ_z·S_k(k_x x)C_k(k_x y)C_k(2k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.85·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>γ_z</code> = waga członu C_k(2k_z z) (redukcja mostków); <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
       },
-      defaults: { az: 1.75, gz: 0.35, k: 0.00, gothic: 0.80, thick: 2.0, cells: 1, mode: "sheet" },
+      defaults: { az: 2.00, gz: 0.20, k: 1.00, gothic: 0.35, thick: 1.8, cells: 2, mode: "sheet" },
       controls: [
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
         { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
@@ -823,7 +823,7 @@
         formula: `<code>d(p, D_1) − d(p, D_2) = 0</code>; metryki: <code>L1</code> (<code>|Δx|+|Δy|+w_z|Δz|</code>), <code>Stożek</code> (<code>√(Δx²+Δy²)+w_z|Δz|</code>), <code>L2</code> (<code>√(Δx²+Δy²+(w_z Δz)²)</code>).`,
         params: `<code>Baza</code> = pręty 1D lub punkty 0D; <code>Metryka</code> = norma odległości; <code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>w_z</code> = waga osi Z; <code>α_z</code> = rozciągnięcie Z; <code>t</code> = grubość/offset.`
       },
-      defaults: { base: "struts", metric: "l2", mode: "skel", cells: 1, wz: 0.80, az: 1.75, thick: 3.0 },
+      defaults: { base: "struts", metric: "l2", mode: "skel", cells: 2, wz: 0.80, az: 1.70, thick: 2.8 },
       controls: [
         { key: "base", type: "toggle", label: "Baza Voronoi", opts: [["struts","Pręty D1/D2 (ostre ◇)"],["points","Punkty D1/D2"]] },
         { key: "metric", type: "toggle", label: "Metryka", opts: [["cone","Stożek"],["l1","L1 (fasety)"],["l2","L2 (gładka)"]] },
@@ -839,9 +839,9 @@
         title: "Chiral X (Kratownica chiralna z węzłem centralnym)",
         geo: "Kratownica przestrzenna z 4 przekątnych prętów S-kształtnych łączących się w centralnym węźle komórki, z naprzemiennym skrętem sąsiednich komórek XY.",
         formula: `<code>p(u) = c + u·s + swirl·2.598·u(1−u²)·t_⊥</code>, <code>u∈[−1,1]</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy, łączenie <code>smin(d_1, d_2, smin)</code>.`,
-        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=40/n; <code>α_z</code> = wysokość warstwy P·α_z; <code>swirl</code> = amplituda skrętu (% P); <code>w, h</code> = półszerokość i półwysokość pręta; <code>smin</code> = promień wyokrąglenia węzłów.`
+        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=(40−2·marg)/n; <code>α_z</code> = wysokość warstwy P·α_z; <code>swirl</code> = amplituda skrętu (% P); <code>w, h</code> = półszerokość i półwysokość pręta; <code>smin</code> = promień wyokrąglenia węzłów.`
       },
-      defaults: { az: 1.50, swirl: 10.5, w: 1.4, h: 1.6, smin: 1.0, profile: "diamond", cells: 2 },
+      defaults: { az: 1.50, swirl: 10.5, w: 1.6, h: 1.6, smin: 1.0, profile: "diamond", cells: 2 },
       controls: [
         { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
         { key: "cells", type: "toggle", label: "Układ komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
@@ -857,9 +857,9 @@
         title: "Chiral Woven (Kratownica pleciona bez węzła centralnego)",
         geo: "Kratownica przestrzenna z 4 łuków przekątnych omijających środek komórki wokół otwartego kanału; kolejne warstwy Z są lustrzanymi odbiciami tworzącymi zamkniętą komórkę, powielaną translacyjnie w XY.",
         formula: `<code>p(u) = c + u·s + bow·(1−u²)·t_⊥·(−1)^iz</code>, <code>u∈[−1,1]</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy.`,
-        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=40/n; <code>α_z</code> = wysokość półkomórki P·α_z; <code>bow</code> = ugięcie łuku od środka (% P); <code>w, h</code> = półszerokość i półwysokość pręta.`
+        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=(40−2·marg)/n; <code>α_z</code> = wysokość półkomórki P·α_z; <code>bow</code> = ugięcie łuku od środka (% P); <code>w, h</code> = półszerokość i półwysokość pręta.`
       },
-      defaults: { az: 1.50, bow: 25.0, w: 1.4, h: 1.6, profile: "diamond", cells: 2 },
+      defaults: { az: 1.50, bow: 24.0, w: 1.6, h: 1.6, profile: "diamond", cells: 2 },
       controls: [
         { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
         { key: "cells", type: "toggle", label: "Układ komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
@@ -1258,22 +1258,38 @@
         }
       }
     } else {
-      // Strut-based Chiral X / Chiral Woven tiled in 40×40×40 mm with Z-locked rounded diamond ◇ or round ●
-      const pitch = Lxy;
-      const cellZ = pitch * p.az;
-      const curves = buildStrutPolylines(fam, p, x0, zLat0, BOX, pitch, cellZ, baseplate);
+      // Strut-based Chiral X / Chiral Woven inset inside 40×40×40 mm so outer corner nodes keep full cross-section
       const isDiamond = p.profile === "diamond";
       const hw = p.w, hh = p.h;
       const invW = 1 / hw, invH = 1 / hh;
       const normD = Math.hypot(invW, invH);
       const cornerR = isDiamond ? 0.38 : 0.0;
+      const scaleR = isDiamond ? (1.0 + cornerR * normD) : 1.0;
+      const wEff = hw * scaleR, hEff = hh * scaleR;
+      const bFrac = fam === "chiral_woven"
+        ? (2.0 * (p.bow || 0) * 0.01 * Math.SQRT2)
+        : (2.0 * 2.598 * (p.swirl || 0) * 0.01 * Math.SQRT2);
+      const d1c = 1.0 + bFrac, d2c = Math.abs(1.0 - bFrac);
+      const maxUx = Math.max(d1c, d2c) / Math.hypot(d1c, d2c);
+      const tzCorner = p.az / Math.hypot(d1c, d2c, p.az);
+      const kBlendApprox = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * (BOX / nc));
+      const rawInset = (isDiamond
+        ? Math.max(wEff * maxUx, hEff * tzCorner * maxUx)
+        : (0.5 * (hw + hh))) + 0.25 * kBlendApprox + 0.05;
+      const inset = Math.min(rawInset, BOX * 0.25);
+      const spanXY = BOX - 2.0 * inset;
+      const xLat0 = -0.5 * spanXY;
+      const pitch = spanXY / nc;
+      const cellZ = pitch * p.az;
       const kBlend = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * pitch);
+      const curves = buildStrutPolylines(fam, p, xLat0, zLat0, BOX, pitch, cellZ, baseplate);
       const padXY = hw + kBlend + 0.6;
       const padZ = hh + kBlend + 0.6;
 
       // Precompute segment frames (skipping segments completely outside the clip box)
       const segs = [];
-      for (const c of curves) {
+      for (let ci = 0; ci < curves.length; ci++) {
+        const c = curves[ci];
         for (let s = 0; s < c.length - 1; s++) {
           const a = c[s], b = c[s + 1];
           const minx = Math.min(a[0],b[0]) - padXY, maxx = Math.max(a[0],b[0]) + padXY;
@@ -1288,8 +1304,9 @@
           if (ul < 1e-4) { ux = 1; uy = 0; } else { ux /= ul; uy /= ul; }
           const vx = uy*tz, vy = -ux*tz, vz = ux*ty - uy*tx;
           segs.push({
+            cid: ci,
             ax: a[0], ay: a[1], az: a[2],
-            abx, aby, abz, l2, ux, uy, vx, vy, vz,
+            abx, aby, abz, l2, tx, ty, tz, ux, uy, vx, vy, vz,
             minx, maxx, miny, maxy, minz, maxz
           });
         }
@@ -1330,7 +1347,7 @@
             const bBox = Math.max(bxy, Math.max(z0 - z, z - z1));
             const bq = Math.max(0, Math.min(BG - 1, Math.floor((z - gz0) * bInvZ)));
             const list = buckets[(bi * BG + bj) * BG + bq];
-            let dAcc = 100.0;
+            let d1 = 100.0, d2 = 100.0, c1 = -1, c2 = -1;
             for (let li = 0; li < list.length; li++) {
               const sg = segs[list[li]];
               if (x < sg.minx || x > sg.maxx || y < sg.miny || y > sg.maxy || z < sg.minz || z > sg.maxz) continue;
@@ -1342,12 +1359,23 @@
               if (isDiamond) {
                 const aC = Math.abs(dfx*sg.ux + dfy*sg.uy);
                 const bC = Math.abs(dfx*sg.vx + dfy*sg.vy + dfz*sg.vz);
-                d = (aC*invW + bC*invH - 1.0) / normD - cornerR;
+                const dPerp = (aC*invW + bC*invH - 1.0) / normD - cornerR;
+                const dAx = Math.max(0.0, Math.abs(dfx*sg.tx + dfy*sg.ty + dfz*sg.tz) - 0.25 * halfR);
+                d = dAx > 0 ? (Math.min(Math.max(dPerp, dAx), 0.0) + Math.hypot(Math.max(dPerp, 0.0), dAx)) : dPerp;
               } else {
                 d = Math.hypot(dfx, dfy, dfz) - halfR;
               }
-              dAcc = smin(dAcc, d, kBlend);
+              const cid = sg.cid;
+              if (cid === c1) {
+                if (d < d1) d1 = d;
+              } else if (d < d1) {
+                d2 = d1; c2 = c1;
+                d1 = d; c1 = cid;
+              } else if (d < d2) {
+                d2 = d; c2 = cid;
+              }
             }
+            const dAcc = c2 >= 0 ? smin(d1, d2, kBlend) : d1;
             let fVal = Math.max(dAcc, bBox);
             if (baseplate) {
               const phiBase = Math.max(bxy, Math.max(z0 - z, z - zLat0));
