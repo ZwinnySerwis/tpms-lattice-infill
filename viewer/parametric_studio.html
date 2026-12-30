@@ -459,19 +459,22 @@
     <div class="section-label">Rodzina struktury</div>
     <select id="fam-select" class="fam-select" aria-label="Rodzina struktury">
       <optgroup label="Główne struktury">
-        <option value="tri_p" selected>Ostry Schwarz-P (Tri-P) — Sheet / Skeletal · 54.7°</option>
-        <option value="ogd">Ostry Diament — Sheet / Skeletal (2 lab.)</option>
-        <option value="l1">Voronoi D1/D2 — Skeletal · Pręty L2</option>
-        <option value="chiral_woven">Chiral Woven — 4 łuki BEZ węzła śr.</option>
-        <option value="chiral_x">Chiral X — Z węzłem centralnym</option>
-        <option value="anti_chiral_111">Anti-Chiral [111] — Łuki C · 3 osie bez wysp</option>
+        <option value="tri_p" selected>Schwarz-P Faceted (Tri-P) — TPMS · Sheet / Skeletal</option>
+        <option value="ogd">Schwarz-D Faceted (Diagonal) — TPMS · Sheet / Skeletal</option>
+        <option value="l1">Diamond Voronoi (D1/D2) — Dual-Network Skeletal</option>
+        <option value="chiral_woven">Chiral Woven Lattice — Non-Intersecting Arcs</option>
+        <option value="chiral_x">Chiral X-Lattice — Central-Node S-Struts</option>
+        <option value="anti_chiral_111">3D Anti-Chiral [111] — Counter-Bowing C-Struts</option>
+        <option value="miura_sheet">Miura-Ori Cellular Sheet — 3D Origami Shell</option>
+        <option value="arch_coil">Biconical Archimedean Coil — Helical Lattice</option>
+        <option value="arch_sheet">Tiled Archimedean Helicoid — Counter-Rotating Shell</option>
       </optgroup>
       <optgroup label="Pozostałe / eksperymentalne">
-        <option value="atc_3d">3ATC Anti-Chiral — Kratownica 3D · [111]/[001]</option>
-        <option value="tri_gyroid">Ostry Gyroid — Chiralny · Sheet / Skel.</option>
-        <option value="tri_fks">Ostry Fischer-Koch S — Kręty · Sheet / Skel.</option>
+        <option value="atc_3d">3D Anti-Tetrachiral (3ATC) — Offset-Ligament [111]/[001]</option>
+        <option value="tri_gyroid">Schoen Gyroid Anisotropic — TPMS · Sheet / Skeletal</option>
+        <option value="tri_fks">Fischer-Koch S Anisotropic — TPMS · Sheet / Skeletal</option>
         <!-- TEMP-CLIENT: Schoen I-WP (do wykomentowania po testach klienta) -->
-        <option value="iwp">Schoen I-WP — TPMS · [111]/[001] (Klient)</option>
+        <option value="iwp">Schoen I-WP [111]/[001] — TPMS · Sheet / Skeletal</option>
       </optgroup>
     </select>
   </div>
@@ -881,7 +884,7 @@
   const FAMILIES = {
     tri_p: {
       desc: {
-        title: "Ostry Schwarz-P (Tri-P)",
+        title: "Schwarz-P Faceted (Tri-P TPMS)",
         geo: "Powierzchnia TPMS typu Schwarz-P o płaskich oktaedrycznych fasetach z otworami rombowymi, dzieląca objętość na dwa rozłączne labirynty (50/50).",
         formula: `<code>C_k(k_x x) + C_k(k_x y) + C_k(k_z z) = 0</code>, gdzie <code>S_k(u) = (1−k)sin(u) + k·(2/π)arcsin(0.998·sin(u))</code>, <code>C_k(u) = S_k(u+π/2)</code>, <code>k_z = k_x/α_z</code>.`,
         params: `<code>Typ</code> = powłoka (|sd|≤t/2) lub szkielet (sd≤offset); <code>Komórki XY</code> = podział L_xy=40/n; <code>α_z</code> = rozciągnięcie osi Z; <code>k</code> = przejście sinus→trójkąt; <code>t</code> = grubość ścianki/wypełnienia.`
@@ -897,7 +900,7 @@
     },
     ogd: {
       desc: {
-        title: "Ostry Diament (OGD v2 / Diagonal Schwarz-D)",
+        title: "Schwarz-D Faceted (Diagonal TPMS)",
         geo: "Dwuczłonowa przekątna powierzchnia TPMS typu Schwarz-D o ostrych kalenicach, dzieląca objętość na dwa rozłączne labirynty (50/50).",
         formula: `<code>C_k(k_x(x−y))·S_k(k_z z) + S_k(k_x(x+y))·C_k(k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.55·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>k</code> = ostrość fali trójkątnej; <code>gothic</code> = zwężenie kalenic w Z; <code>t</code> = grubość ścianki/wypełnienia.`
@@ -914,7 +917,7 @@
     },
     tri_gyroid: {
       desc: {
-        title: "Ostry Gyroid (Anisotropic Sharp Gyroid)",
+        title: "Schoen Gyroid Anisotropic (TPMS)",
         geo: "Chiralna powierzchnia TPMS o skręconych kanałach bez płaszczyzn symetrii lustrzanej, dzieląca objętość na dwa identyczne labirynty (50/50) z tłumieniem poziomych siodeł w osi Z.",
         formula: `<code>S_k(k_x x)C_k(k_x y) + γ_z·[S_k(k_x y)C_k(k_z z) + S_k(k_z z)C_k(k_x x)] = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.85·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>γ_z</code> = waga członów Z (redukcja płaskich mostków); <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
@@ -932,8 +935,8 @@
     },
     tri_fks: {
       desc: {
-        title: "Ostry Fischer-Koch S (Anisotropic F-KS)",
-        geo: "Kręta powierzchnia TPMS o podwójnej harmonicznej dzieląca objętość na dwa równe labirynty (50/50), z tłumieniem członu podwójnej częstotliwości w Z (2k_z z).",
+        title: "Fischer-Koch S Anisotropic (F-KS TPMS)",
+        geo: "Dwuharmoniczna powierzchnia TPMS o wysokiej krętości kanałów, dzieląca objętość na dwa równe labirynty (50/50), z tłumieniem członu podwójnej częstotliwości w Z (2k_z z).",
         formula: `<code>C_k(2k_x x)S_k(k_x y)C_k(k_z z) + C_k(k_x x)C_k(2k_x y)S_k(k_z z) + γ_z·S_k(k_x x)C_k(k_x y)C_k(2k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.85·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>γ_z</code> = waga członu C_k(2k_z z) (redukcja mostków); <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
       },
@@ -950,7 +953,7 @@
     },
     l1: {
       desc: {
-        title: "Voronoi D1/D2 (Sieć Diamentu)",
+        title: "Diamond Voronoi (D1/D2 Dual-Network)",
         geo: "Powierzchnia równej odległości między dwiema przesuniętymi o (½,½,½) podsieciami diamentu (prętami 1D lub węzłami 0D), tworząca dwa rozłączne labirynty.",
         formula: `<code>d(p, D_1) − d(p, D_2) = 0</code>; metryki: <code>L1</code> (<code>|Δx|+|Δy|+w_z|Δz|</code>), <code>Stożek</code> (<code>√(Δx²+Δy²)+w_z|Δz|</code>), <code>L2</code> (<code>√(Δx²+Δy²+(w_z Δz)²)</code>).`,
         params: `<code>Baza</code> = pręty 1D lub punkty 0D; <code>Metryka</code> = norma odległości; <code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>w_z</code> = waga osi Z; <code>α_z</code> = rozciągnięcie Z; <code>t</code> = grubość/offset.`
@@ -968,7 +971,7 @@
     },
     chiral_x: {
       desc: {
-        title: "Chiral X (Kratownica chiralna z węzłem centralnym)",
+        title: "Chiral X-Lattice (Central-Node S-Struts)",
         geo: "Kratownica przestrzenna z 4 przekątnych prętów S-kształtnych łączących się w centralnym węźle komórki, z naprzemiennym skrętem sąsiednich komórek XY.",
         formula: `<code>p(u) = c + u·s + swirl·2.598·u(1−u²)·t_⊥</code>, <code>u∈[−1,1]</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy, łączenie <code>smin(d_1, d_2, smin)</code>.`,
         params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=(40−2·marg)/n; <code>α_z</code> = wysokość warstwy P·α_z; <code>swirl</code> = amplituda skrętu (% P); <code>w, h</code> = półszerokość i półwysokość pręta; <code>smin</code> = promień wyokrąglenia węzłów.`
@@ -986,7 +989,7 @@
     },
     chiral_woven: {
       desc: {
-        title: "Chiral Woven (Kratownica pleciona bez węzła centralnego)",
+        title: "Chiral Woven Lattice (Non-Intersecting 4-Arc)",
         geo: "Kratownica przestrzenna z 4 łuków przekątnych omijających środek komórki wokół otwartego kanału; kolejne warstwy Z są lustrzanymi odbiciami tworzącymi zamkniętą komórkę, powielaną translacyjnie w XY.",
         formula: `<code>p(u) = c + u·s + bow·(1−u²)·t_⊥·(−1)^iz</code>, <code>u∈[−1,1]</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy.`,
         params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=(40−2·marg)/n; <code>α_z</code> = wysokość półkomórki P·α_z; <code>bow</code> = ugięcie łuku od środka (% P); <code>w, h</code> = półszerokość i półwysokość pręta.`
@@ -1003,7 +1006,7 @@
     },
     atc_3d: {
       desc: {
-        title: "3ATC (3D Anti-Tetrachiral Lattice)",
+        title: "3D Anti-Tetrachiral Lattice (3ATC)",
         geo: "Kratownica antychiralna 3D złożona ze sztywnych węzłów sześciennych (a×a×a) i 6 prostych mimośrodowych belek (przesunięcie e, odbicie lustrzane sąsiednich węzłów we wszystkich 3 osiach). W orientacji [111] ściany leżą pod 54.7°–66°, a węzły parzystości sx=sy=sz mają samonośną ramę bez wiszącego naroża.",
         formula: `<code>(u_x,u_y,u_z) = (s_x l_x, s_y l_y, s_z l_z)</code>, <code>s_i=(−1)^{n_i}</code>; 6 belek cyklicznych <code>+X:(−e,+e), +Y:(+e,−e), +Z:(−e,+e)</code> o przekroju <code>w×w</code> + węzeł <code>a=2e+w</code>; obrót <code>R_[111]</code> + skala Z <code>α_z</code>, łączenie <code>smin(d_hub, d_arms, fillet)</code>.`,
         params: `<code>Orientacja</code> = [111] (samonośna) lub [001] (klasyczna referencyjna); <code>Typ węzłów</code> = samonośne (otwarta rama na 2/8 parzystości) lub pełne sześciany; <code>Gęstość siatki</code> = skok węzłów L∈{20, 15, 11.5} mm; <code>α_z</code> = rozciągnięcie osi Z; <code>e</code> = mimośród belek (% L); <code>w</code> = grubość belki (w×w); <code>fillet</code> = promień wyokrąglenia węzłów; <code>Przesunięcie Z</code> = faza pionowa siatki (% okresu 2·L·α_z/√3).`
@@ -1022,7 +1025,7 @@
     },
     anti_chiral_111: {
       desc: {
-        title: "Anti-Chiral [111] (Kratownica antychiralna 3D w orientacji [111])",
+        title: "3D Anti-Chiral [111] (Counter-Bowing C-Struts)",
         geo: "Kratownica sześcienna obrócona osią [111] wzdłuż +Z, w której wszystkie 3 rodziny prętów tworzą poziome łuki C o naprzemiennym zwrocie (−1)^(i+j+k) — węzły parzyste i nieparzyste skręcają się przeciwbieżnie przy ściśle rosnącej współrzędnej Z (brak wysp).",
         formula: `<code>p(u) = c_0 + u·(c_1−c_0) + (−1)^(i+j+k)·bow·sin(πu)·o_⊥</code>, <code>u∈[0,1]</code>, <code>o_⊥,z = 0</code>; obrót <code>R_[111]</code> + skala Z <code>α_z</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy, <code>smin(d_1, d_2, smin)</code>.`,
         params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Gęstość siatki</code> = skok kryształu L∈{24, 16, 12} mm; <code>α_z</code> = rozciągnięcie osi Z; <code>bow</code> = poziome ugięcie łuku C (% L); <code>w, h</code> = półszerokość i półwysokość pręta; <code>smin</code> = promień wyokrąglenia węzłów.`
@@ -1038,10 +1041,63 @@
         { key: "smin", type: "range", label: "Promień węzłów (smin)", min: 0.3, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
       ]
     },
+    miura_sheet: {
+      desc: {
+        title: "Miura-Ori Cellular Sheet (3D Folded Origami)",
+        geo: "Komórkowa powłoka origami 3D o ostrych fałdach jodełkowych w XY i harmonijkowym składaniu w Z. Sąsiednie fałdy zrastają się w przeguby pod stałym kątem 45–65° bez ścian pionowych i poziomych mostków.",
+        formula: `<code>C_k(k_y(y − A_x·S_k(k_x·x))) − γ·S_k(k_z·z) = 0</code>.`,
+        params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L=40/n; <code>α_z</code> = rozciągnięcie fałd Z; <code>A_x</code> = amplituda zygzaka jodełki (% L); <code>γ</code> = sprzężenie sąsiednich fałd (0.90–1.05 spaja w 1 bryłę); <code>k</code> = ostrość fałd (sinus→trójkąt); <code>t</code> = grubość ścianki.`
+      },
+      defaults: { mode: "sheet", cells: 2, az: 1.30, ax: 25.0, gam: 0.92, k: 0.85, thick: 1.6 },
+      controls: [
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.00, max: 2.00, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "ax", type: "range", label: "Zygzak jodełki (A_x)", min: 0.0, max: 40.0, step: 1.0, fmt: v => v.toFixed(0) + "%" },
+        { key: "gam", type: "range", label: "Sprzężenie fałd (γ)", min: 0.60, max: 1.10, step: 0.02, fmt: v => v.toFixed(2) },
+        { key: "k", type: "range", label: "Ostrość fałd (k)", min: 0.00, max: 1.00, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    arch_coil: {
+      desc: {
+        title: "Biconical Archimedean Coil Lattice",
+        geo: "Kratownica 3D z 4 prętów nawiniętych w każdej komórce po dwustożkowej spirali Archimedesa (zwijającej się do rdzenia r_min i rozwijającej na zewnątrz) z parametryzacją łukową Z gwarantującą stały kąt wzniosu na całym zwoju i lustrzanym odbiciem kolejnych warstw Z.",
+        formula: `<code>r(u) = r_min + (R_max − r_min)·ρ(u)^1.35</code>, <code>θ(u) = θ_0 + s·π(u+1)·turns</code>, <code>z(s) = z_c + P_z·(s/S_xy − ½)</code>.`,
+        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Komórki XY</code> = rozstaw P=(40−2·marg)/n; <code>Zwoje</code> = obrót w komórce (0.5 / 0.75 / 1.0 obr.); <code>α_z</code> = wysokość warstwy P·α_z; <code>Rdzeń</code> = promień przewężenia (% P); <code>w, h</code> = półszerokość i półwysokość pręta.`
+      },
+      defaults: { profile: "diamond", cells: 2, turns: 0.50, az: 2.00, core: 14.0, w: 1.6, h: 1.6 },
+      controls: [
+        { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
+        { key: "cells", type: "toggle", label: "Układ komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "turns", type: "toggle", label: "Zwoje na komórkę", opts: [[0.5,"0.5 (180°)"],[0.75,"0.75 (270°)"],[1.0,"1.0 (360°)"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.40, max: 3.20, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "core", type: "range", label: "Promień rdzenia (r_min)", min: 8.0, max: 30.0, step: 1.0, fmt: v => v.toFixed(0) + "%" },
+        { key: "w", type: "range", label: "Półszerokość (w)", min: 0.6, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "h", type: "range", label: "Półwysokość (h)", min: 0.6, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    arch_sheet: {
+      desc: {
+        title: "Tiled Archimedean Helicoid (Counter-Rotating Shell)",
+        geo: "Powłoka 3D złożona z mozaiki przeciwbieżnych stożkowych helikoidów Archimedesa (s=(−1)^(ix+iy)) o gładkim rdzeniu bez osobliwości i zsynchronizowanej fazie (−1)^ix na wszystkich 4 ścianach komórek — ciągłe zwoje stożkowe bez ścian pionowych.",
+        formula: `<code>Σ w_c·(−1)^ix·[x'cos(k_z z − k_r r) + s·y'sin(k_z z − k_r r)] / √(r² + r_c²) = 0</code>.`,
+        params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = skok kolumn P=40/n; <code>α_z</code> = stosunek skoku Z do promieniowego (kąt stożka atan α_z); <code>Zwoje/kom.</code> = gęstość zwojów promieniowych; <code>Ostrość szwu</code> = wykładnik mieszania Gaussa między kolumnami; <code>t</code> = grubość ścianki.`
+      },
+      defaults: { mode: "sheet", cells: 2, az: 1.40, turnsR: 1.50, blend: 6.0, thick: 1.5 },
+      controls: [
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "az", type: "range", label: "Kąt stożka (α_z)", min: 1.00, max: 2.00, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "turnsR", type: "range", label: "Zwoje na komórkę", min: 0.75, max: 2.00, step: 0.25, fmt: v => v.toFixed(2) },
+        { key: "blend", type: "range", label: "Ostrość szwu (β)", min: 3.0, max: 10.0, step: 0.5, fmt: v => v.toFixed(1) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
     // TEMP-CLIENT: Schoen I-WP
     iwp: {
       desc: {
-        title: "Schoen I-WP (TPMS I-Wrapped Package)",
+        title: "Schoen I-WP (I-Wrapped Package TPMS)",
         geo: "Asymetryczna powierzchnia TPMS dzieląca objętość na 8-ramienny labirynt BCC (I) i otaczającą go klatkę (WP). W orientacji [111] przy rozciągnięciu Z eliminuje wiszące wyspy i redukuje poziome mostki.",
         formula: `<code>2[C_k(u)C_k(v)+C_k(v)C_k(w)+C_k(w)C_k(u)] − [C_k(2u)+C_k(2v)+C_k(2w)] = 0</code>, gdzie <code>(u,v,w)=k_x·R_[111]^T·(x,y,z/α_z)</code> (lub <code>(k_x x, k_x y, k_z z)</code> dla <code>[001]</code>); normalizacja <code>‖(g_x,g_y,(1−0.85·g)g_z)‖</code>.`,
         params: `<code>Orientacja</code> = [111] (samonośna) lub [001] (klasyczna); <code>Typ</code> = powłoka (Sheet), szkielet BCC (I) lub klatka (WP); <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie osi Z; <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
@@ -1232,9 +1288,81 @@
     return curves;
   }
 
+  function archCoilTemplate(pitch, turns, corePct, nSeg = 16) {
+    const Rmax = pitch * Math.SQRT1_2;
+    const Rmin = (corePct || 14.0) * 0.01 * pitch;
+    const delta = 0.18;
+    const denom = Math.hypot(1.0, delta) - delta;
+    const M = 64;
+    const rs = new Float64Array(M + 1);
+    const ths = new Float64Array(M + 1);
+    const sCum = new Float64Array(M + 1);
+    let pxPrev = 0, pyPrev = 0;
+    for (let m = 0; m <= M; m++) {
+      const u = -1.0 + 2.0 * (m / M);
+      const rn = Math.pow((Math.hypot(u, delta) - delta) / denom, 1.35);
+      const r = Rmin + (Rmax - Rmin) * rn;
+      const th = (u + 1.0) * 0.5 * (2.0 * Math.PI * turns);
+      const px = r * Math.cos(th), py = r * Math.sin(th);
+      rs[m] = r; ths[m] = th;
+      if (m > 0) sCum[m] = sCum[m - 1] + Math.hypot(px - pxPrev, py - pyPrev);
+      pxPrev = px; pyPrev = py;
+    }
+    const sTotal = sCum[M] + 1e-9;
+    const rArr = new Float64Array(nSeg + 1);
+    const thArr = new Float64Array(nSeg + 1);
+    const zNormArr = new Float64Array(nSeg + 1);
+    let cur = 0;
+    for (let s = 0; s <= nSeg; s++) {
+      const sTgt = sTotal * (s / nSeg);
+      while (cur < M - 1 && sCum[cur + 1] < sTgt) cur++;
+      const span = sCum[cur + 1] - sCum[cur];
+      const f = span > 1e-9 ? Math.max(0, Math.min(1, (sTgt - sCum[cur]) / span)) : 0;
+      rArr[s] = rs[cur] + f * (rs[cur + 1] - rs[cur]);
+      thArr[s] = ths[cur] + f * (ths[cur + 1] - ths[cur]);
+      zNormArr[s] = -1.0 + 2.0 * (s / nSeg);
+    }
+    return { rArr, thArr, zNormArr, sTotal, Rmax, Rmin };
+  }
+
+  function buildArchCoilPolylines(p, xLat0, zLat0, box, pitch, cellZ) {
+    const nc = p.cells | 0;
+    const halfZ = 0.5 * cellZ;
+    const nSeg = 16;
+    const tpl = archCoilTemplate(pitch, p.turns || 0.50, p.core || 14.0, nSeg);
+    const { rArr, thArr, zNormArr } = tpl;
+    const izMin = -1;
+    const izMax = Math.ceil(box / cellZ);
+    const curves = [];
+    for (let ix = 0; ix < nc; ix++) {
+      const cx = xLat0 + (ix + 0.5) * pitch;
+      for (let iy = 0; iy < nc; iy++) {
+        const cy = xLat0 + (iy + 0.5) * pitch;
+        for (let iz = izMin; iz <= izMax; iz++) {
+          const cz = zLat0 + (iz + 0.5) * cellZ;
+          const chir = ((iz & 1) === 0) ? 1.0 : -1.0;
+          for (let m = 0; m < 4; m++) {
+            const phi0 = Math.PI * 0.25 + m * Math.PI * 0.5;
+            const pts = [];
+            for (let s = 0; s <= nSeg; s++) {
+              const ang = phi0 + chir * thArr[s];
+              pts.push([
+                cx + rArr[s] * Math.cos(ang),
+                cy + rArr[s] * Math.sin(ang),
+                cz + zNormArr[s] * halfZ
+              ]);
+            }
+            curves.push(pts);
+          }
+        }
+      }
+    }
+    return curves;
+  }
+
   function buildFieldAndMesh(fam, p, N, baseplate = false, forExport = false) {
     const t0 = performance.now();
-    const isImplicit = (fam === "ogd" || fam === "l1" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp");
+    const isImplicit = (fam === "ogd" || fam === "l1" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp" || fam === "miura_sheet" || fam === "arch_sheet");
     const BOX = 40.0;
     const BP_H = baseplate ? 4.0 : 0.0;
     const x0 = -20.0, x1 = 20.0;
@@ -1256,11 +1384,11 @@
     const nc = p.cells | 0;
     const Lxy = BOX / nc;
 
-    if (fam === "ogd" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp") {
+    if (fam === "ogd" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp" || fam === "miura_sheet" || fam === "arch_sheet") {
       const kx = 2 * Math.PI / Lxy;
       const kz = kx / p.az;
-      const k = p.k;
-      const anisoZ = fam === "tri_p" ? 1.0 : (fam === "ogd" ? (1.0 - 0.55 * (p.gothic || 0.0)) : (1.0 - 0.85 * (p.gothic || 0.0)));
+      const k = p.k ?? 0.0;
+      const anisoZ = (fam === "tri_p" || fam === "miura_sheet" || fam === "arch_sheet") ? 1.0 : (fam === "ogd" ? (1.0 - 0.55 * (p.gothic || 0.0)) : (1.0 - 0.85 * (p.gothic || 0.0)));
       const gzW = p.gz ?? 1.0;
       const hpi = Math.PI * 0.5;
       if (fam === "tri_p") {
@@ -1323,6 +1451,83 @@
               const zLocal = (gz0 + q * dz) - zLat0;
               const sz = triWave(kz * zLocal, k), cz = triWave(kz * zLocal + hpi, k), c2z = triWave(2 * kz * zLocal + hpi, k);
               raw[off + q] = t1 * cz + t2 * sz + gzW * (t3 * c2z);
+            }
+          }
+        }
+      } else if (fam === "miura_sheet") {
+        // C: Miura-Ori 3D cellular folded origami accordion sheet
+        const Ax = (p.ax ?? 25.0) * 0.01 * Lxy;
+        const gam = p.gam ?? 0.92;
+        const tzArr = new Float32Array(nz);
+        for (let q = 0; q < nz; q++) {
+          tzArr[q] = gam * triWave(kz * ((gz0 + q * dz) - zLat0), k);
+        }
+        for (let i = 0; i < nx; i++) {
+          const shiftX = Ax * triWave(kx * (gx0 + i * dx), k);
+          for (let j = 0; j < ny; j++) {
+            const cy = triWave(kx * ((gy0 + j * dy) - shiftX) + hpi, k);
+            const off = (i * ny + j) * nz;
+            for (let q = 0; q < nz; q++) {
+              raw[off + q] = cy - tzArr[q];
+            }
+          }
+        }
+      } else if (fam === "arch_sheet") {
+        // B: Counter-rotating phase-matched mosaic of conical Archimedes helicoids
+        const P = Lxy;
+        const pr = P / (p.turnsR || 1.5);
+        const pz = pr * p.az;
+        const kr = 2.0 * Math.PI / pr;
+        const kzA = 2.0 * Math.PI / pz;
+        const bw = (p.blend || 6.0) / (P * P);
+        const coreR2 = (0.18 * P) * (0.18 * P);
+        const cols = [];
+        for (let ix = -1; ix <= nc; ix++) {
+          const xc = -20.0 + (ix + 0.5) * P;
+          const signX = ((ix & 1) === 0) ? 1.0 : -1.0;
+          for (let iy = -1; iy <= nc; iy++) {
+            const yc = -20.0 + (iy + 0.5) * P;
+            const s = (((ix + iy) & 1) === 0) ? 1.0 : -1.0;
+            cols.push({ xc, yc, signX, s });
+          }
+        }
+        const zLocArr = new Float32Array(nz);
+        for (let q = 0; q < nz; q++) zLocArr[q] = kzA * ((gz0 + q * dz) - zLat0);
+        const nCol = cols.length;
+        const aDx = new Float32Array(nCol);
+        const aDy = new Float32Array(nCol);
+        const aKrR = new Float32Array(nCol);
+        const aAmp = new Float32Array(nCol);
+        const aS = new Float32Array(nCol);
+        for (let i = 0; i < nx; i++) {
+          const x = gx0 + i * dx;
+          for (let j = 0; j < ny; j++) {
+            const y = gy0 + j * dy;
+            let act = 0, den = 0;
+            for (let c = 0; c < nCol; c++) {
+              const col = cols[c];
+              const dx_ = x - col.xc, dy_ = y - col.yc;
+              const r2 = dx_ * dx_ + dy_ * dy_;
+              const w = Math.exp(-bw * r2);
+              if (w < 1e-4) continue;
+              const r = Math.sqrt(r2 + 1e-12);
+              aDx[act] = dx_; aDy[act] = dy_;
+              aKrR[act] = kr * r;
+              aAmp[act] = col.signX * w / Math.sqrt(r2 + coreR2);
+              aS[act] = col.s;
+              den += w;
+              act++;
+            }
+            const invDen = 1.0 / (den + 1e-12);
+            const off = (i * ny + j) * nz;
+            for (let q = 0; q < nz; q++) {
+              const kzZ = zLocArr[q];
+              let num = 0;
+              for (let a = 0; a < act; a++) {
+                const alpha = kzZ - aKrR[a];
+                num += aAmp[a] * (aDx[a] * Math.cos(alpha) + aS[a] * aDy[a] * Math.sin(alpha));
+              }
+              raw[off + q] = num * invDen;
             }
           }
         }
@@ -1650,7 +1855,7 @@
         }
       }
     } else {
-      // Strut-based Chiral X / Chiral Woven / Anti-Chiral [111]
+      // Strut-based Chiral X / Chiral Woven / Anti-Chiral [111] / Archimedes Coil 3D
       const isDiamond = p.profile === "diamond";
       const hw = p.w, hh = p.h;
       const invW = 1 / hw, invH = 1 / hh;
@@ -1662,6 +1867,20 @@
         padXY = hw + kBlend + 0.6;
         padZ = hh + kBlend + 0.6;
         curves = buildAntiChiral111Polylines(p, gx0, gx1, gy0, gy1, gz0, gz1, zLat0, padXY, padZ);
+      } else if (fam === "arch_coil") {
+        const scaleR = isDiamond ? (1.0 + cornerR * normD) : 1.0;
+        const wEff = hw * scaleR, hEff = hh * scaleR;
+        const kBlendApprox = Math.min(0.35 * hw, 0.05 * (BOX / nc));
+        const rawInset = (isDiamond ? Math.max(wEff, hEff) : 0.5 * (hw + hh)) + 0.25 * kBlendApprox + 0.15;
+        const inset = Math.min(rawInset, BOX * 0.25);
+        const spanXY = BOX - 2.0 * inset;
+        const xLat0 = -0.5 * spanXY;
+        const pitch = spanXY / nc;
+        const cellZ = pitch * p.az;
+        kBlend = Math.min(0.35 * hw, 0.05 * pitch);
+        curves = buildArchCoilPolylines(p, xLat0, zLat0, BOX, pitch, cellZ);
+        padXY = hw + kBlend + 0.6;
+        padZ = hh + kBlend + 0.6;
       } else {
         // Inset inside 40×40×40 mm so outer corner nodes keep full cross-section
         const scaleR = isDiamond ? (1.0 + cornerR * normD) : 1.0;
@@ -2051,7 +2270,7 @@
   }
 
   // ====== Standalone Build123d B-Rep STEP Script Generator ======
-  const BREP_FAMS = new Set(["chiral_woven", "chiral_x", "anti_chiral_111", "atc_3d"]);
+  const BREP_FAMS = new Set(["chiral_woven", "chiral_x", "anti_chiral_111", "atc_3d", "arch_coil"]);
 
   function downloadTextFile(text, filename) {
     const blob = new Blob([text], { type: "text/x-python;charset=utf-8" });
@@ -2191,6 +2410,62 @@ def build_chiral_struts():
                             u = s / 8.0
                             env = sgn * bow_mm * math.sin(math.pi * u)
                             pts.append((wx0 + u * edx + env * ohx, wy0 + u * edy + env * ohy, wz0 + u * edz))
+                        curves.append(pts)
+    elif FAM == "arch_coil":
+        turns = float(P.get("turns", 0.50))
+        core_pct = float(P.get("core", 14.0))
+        inv_w, inv_h = 1.0 / hw, 1.0 / hh
+        norm_d = math.hypot(inv_w, inv_h)
+        scale_r = (1.0 + 0.38 * norm_d) if is_diamond else 1.0
+        kb_app = min(0.35 * hw, 0.05 * (BOX / nc))
+        raw_ins = (max(hw * scale_r, hh * scale_r) if is_diamond else 0.5 * (hw + hh)) + 0.25 * kb_app + 0.15
+        inset = min(raw_ins, BOX * 0.25)
+        span_xy = BOX - 2.0 * inset
+        x_lat0 = -0.5 * span_xy
+        pitch = span_xy / nc
+        cell_z = pitch * az
+        half_z = 0.5 * cell_z
+        r_max = pitch * math.sqrt(0.5)
+        r_min = core_pct * 0.01 * pitch
+        delta = 0.18
+        denom = math.hypot(1.0, delta) - delta
+        M, n_seg = 64, 16
+        rs, ths, s_cum = [], [], [0.0]
+        px_p, py_p = 0.0, 0.0
+        for m in range(M + 1):
+            u = -1.0 + 2.0 * (m / M)
+            rn = ((math.hypot(u, delta) - delta) / denom) ** 1.35
+            r = r_min + (r_max - r_min) * rn
+            th = (u + 1.0) * 0.5 * (2.0 * math.pi * turns)
+            px, py = r * math.cos(th), r * math.sin(th)
+            rs.append(r); ths.append(th)
+            if m > 0:
+                s_cum.append(s_cum[-1] + math.hypot(px - px_p, py - py_p))
+            px_p, py_p = px, py
+        s_tot = s_cum[-1] + 1e-9
+        r_arr, th_arr, z_arr = [], [], []
+        cur = 0
+        for s in range(n_seg + 1):
+            s_tgt = s_tot * (s / n_seg)
+            while cur < M - 1 and s_cum[cur + 1] < s_tgt:
+                cur += 1
+            sp = s_cum[cur + 1] - s_cum[cur]
+            f = max(0.0, min(1.0, (s_tgt - s_cum[cur]) / sp)) if sp > 1e-9 else 0.0
+            r_arr.append(rs[cur] + f * (rs[cur + 1] - rs[cur]))
+            th_arr.append(ths[cur] + f * (ths[cur + 1] - ths[cur]))
+            z_arr.append(-1.0 + 2.0 * (s / n_seg))
+        for ix in range(nc):
+            cx = x_lat0 + (ix + 0.5) * pitch
+            for iy in range(nc):
+                cy = x_lat0 + (iy + 0.5) * pitch
+                for iz in range(-1, math.ceil(BOX / cell_z) + 1):
+                    cz = Z_LAT0 + (iz + 0.5) * cell_z
+                    chir = 1.0 if (iz & 1) == 0 else -1.0
+                    for m in range(4):
+                        phi0 = math.pi * 0.25 + m * math.pi * 0.5
+                        pts = [(cx + r_arr[s] * math.cos(phi0 + chir * th_arr[s]),
+                                cy + r_arr[s] * math.sin(phi0 + chir * th_arr[s]),
+                                cz + z_arr[s] * half_z) for s in range(n_seg + 1)]
                         curves.append(pts)
     else:
         inv_w, inv_h = 1.0 / hw, 1.0 / hh
@@ -2387,7 +2662,7 @@ if __name__ == "__main__":
       ? "X,Y∈[−20,20], Z∈[4,44] + baseplate Z∈[0,4] mm"
       : "X,Y∈[−20,20], Z∈[0,40] mm";
 
-    if (fam === "tri_p" || fam === "ogd" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp" || fam === "l1") {
+    if (fam === "tri_p" || fam === "ogd" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp" || fam === "miura_sheet" || fam === "arch_sheet" || fam === "l1") {
       const halfT = 0.5 * p.thick;
       const skelLim = 0.5 - (p.thick - 1.0) * 1.4;
       const solidCond = p.mode === "sheet"
@@ -2418,6 +2693,22 @@ if __name__ == "__main__":
         return `<code>C_${ks}(${(2*kx).toFixed(3)}·x)S_${ks}(${kx.toFixed(3)}·y)C_${ks}(${kz.toFixed(3)}·z) + C_${ks}(${kx.toFixed(3)}·x)C_${ks}(${(2*kx).toFixed(3)}·y)S_${ks}(${kz.toFixed(3)}·z) + ${gzW}·S_${ks}(${kx.toFixed(3)}·x)C_${ks}(${kx.toFixed(3)}·y)C_${ks}(${(2*kz).toFixed(3)}·z) = 0</code>, ` +
           `<code>‖(g_x, g_y, ${azW}·g_z)‖</code>, <code>${solidCond}</code> ` +
           `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>γ_z=${gzW}</code>, <code>k=${ks}</code>, <code>gothic=${g.toFixed(2)}</code>, <code>${dom}</code>).`;
+      }
+      if (fam === "miura_sheet") {
+        const ks = p.k.toFixed(2), gam = p.gam.toFixed(2), Ax = p.ax * 0.01 * Lxy;
+        const sx = 4.0 * Ax / Lxy;
+        const ang = Math.atan(p.az * Math.hypot(1.0, sx) / p.gam) * 180.0 / Math.PI;
+        return `<code>C_${ks}(${kx.toFixed(3)}·(y − ${Ax.toFixed(2)}·S_${ks}(${kx.toFixed(3)}·x))) − ${gam}·S_${ks}(${kz.toFixed(3)}·z) = 0</code>, ` +
+          `<code>${solidCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>L=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>A_x=${p.ax.toFixed(0)}%</code>, <code>γ=${gam}</code>, <code>∠≈${ang.toFixed(1)}°</code>, <code>${dom}</code>).`;
+      }
+      if (fam === "arch_sheet") {
+        const pr = Lxy / p.turnsR, pz = pr * p.az;
+        const kr = 2 * Math.PI / pr, kzA = 2 * Math.PI / pz;
+        const ang = Math.atan(p.az) * 180.0 / Math.PI;
+        return `<code>Σ w_c·(−1)^ix·[x'cos(${kzA.toFixed(3)}·z − ${kr.toFixed(3)}·r) + s·y'sin(${kzA.toFixed(3)}·z − ${kr.toFixed(3)}·r)] / √(r²+${(0.18*Lxy).toFixed(2)}²) = 0</code>, ` +
+          `<code>${solidCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>P=${Lxy.toFixed(1)} mm</code>, <code>p_r=${pr.toFixed(2)} mm</code>, <code>p_z=${pz.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>∠=${ang.toFixed(1)}°</code>, <code>β=${p.blend.toFixed(1)}</code>, <code>${dom}</code>).`;
       }
       if (fam === "iwp") {
         const ks = p.k.toFixed(2), g = p.gothic || 0, azW = (1 - 0.85 * g).toFixed(2);
@@ -2481,6 +2772,24 @@ if __name__ == "__main__":
       return `<code>p(u) = c_0 + u·(c_1−c_0) + (−1)^(i+j+k)·${bowMm.toFixed(2)}·sin(πu)·o_⊥</code>, <code>u∈[0,1]</code>, <code>o_⊥,z = 0</code> ` +
         `(<code>bow=${p.bow.toFixed(0)}%</code>, <code>L=${L.toFixed(1)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>∠=${angMin.toFixed(1)}°–${angMax.toFixed(1)}°</code>); ` +
         `przekrój <code>${profEq}</code>, <code>smin(d_1, d_2, ${p.smin.toFixed(2)} mm)</code>, <code>${dom}</code>.`;
+    }
+
+    if (fam === "arch_coil") {
+      const invW = 1 / hw, invH = 1 / hh, normD = Math.hypot(invW, invH);
+      const scaleR = isDiamond ? (1.0 + 0.38 * normD) : 1.0;
+      const kBlendApprox = Math.min(0.35 * hw, 0.05 * (BOX / nc));
+      const rawInset = (isDiamond ? Math.max(hw * scaleR, hh * scaleR) : halfR) + 0.25 * kBlendApprox + 0.15;
+      const inset = Math.min(rawInset, BOX * 0.25);
+      const spanXY = BOX - 2.0 * inset;
+      const pitch = spanXY / nc;
+      const cellZ = pitch * p.az;
+      const kBlend = Math.min(0.35 * hw, 0.05 * pitch);
+      const tpl = archCoilTemplate(pitch, p.turns, p.core, 16);
+      const ang = Math.atan2(cellZ, tpl.sTotal) * 180.0 / Math.PI;
+      const armLen = Math.hypot(tpl.sTotal, cellZ);
+      return `<code>r(u)=${tpl.Rmin.toFixed(2)}+(${(tpl.Rmax-tpl.Rmin).toFixed(2)})·ρ(u)^1.35</code>, <code>z(s)=z_c+${cellZ.toFixed(2)}·(s/${tpl.sTotal.toFixed(1)}−½)</code> ` +
+        `(<code>turns=${p.turns.toFixed(2)}</code>, <code>core=${p.core.toFixed(0)}%</code>, <code>P=${pitch.toFixed(2)} mm</code>, <code>P_z=${cellZ.toFixed(2)} mm</code>, <code>∠=${ang.toFixed(1)}°</code>, <code>L_pręta=${armLen.toFixed(1)} mm</code>); ` +
+        `przekrój <code>${profEq}</code>, <code>smin=${kBlend.toFixed(2)} mm</code>, <code>${dom}</code>.`;
     }
 
     const invW = 1 / hw, invH = 1 / hh;
