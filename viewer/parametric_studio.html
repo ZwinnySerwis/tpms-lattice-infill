@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TPMS &amp; Lattice — Parametryczne Studio 3D (offline)</title>
+<meta name="theme-color" content="#0d1117" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117' stroke='%2330363d' stroke-width='2'/%3E%3Cpolygon points='32,8 54,20 54,44 32,56 10,44 10,20' fill='%23132219' stroke='%2358a6ff' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M32,8 L32,56 M10,20 L54,44 M54,20 L10,44' stroke='%2330363d' stroke-width='1.6'/%3E%3Cpolygon points='32,14 48,32 32,50 16,32' fill='none' stroke='%233fb950' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='4.2' fill='%233fb950'/%3E%3C/svg%3E" />
 <style>
   :root {
     --bg: #0d1117;
@@ -26,7 +28,7 @@
     overflow: hidden;
   }
   aside {
-    width: 480px;
+    width: 510px;
     min-width: 340px;
     max-width: 760px;
     flex-shrink: 0;
@@ -87,27 +89,36 @@
     color: var(--muted);
     margin-bottom: 5px;
   }
-  .fam-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-  }
-  .fam-btn {
+  .fam-select {
+    width: 100%;
     background: #0d1117;
-    border: 1px solid var(--border);
+    border: 1px solid var(--green);
     color: var(--text);
     border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 11px;
+    padding: 8px 10px;
+    font-size: 12.5px;
     font-weight: 600;
-    line-height: 1.2;
     cursor: pointer;
-    text-align: left;
-    transition: border-color 0.15s, background 0.15s;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .fam-btn small { display: block; font-size: 9.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
-  .fam-btn:hover { border-color: var(--blue); }
-  .fam-btn.active { border-color: var(--green); background: #132219; }
+  .fam-select:hover, .fam-select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+  }
+  .fam-select optgroup {
+    background: #161b22;
+    color: var(--muted);
+    font-style: normal;
+    font-size: 11px;
+  }
+  .fam-select option {
+    background: #0d1117;
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px;
+  }
+  aside > * { flex-shrink: 0; }
   .desc-box {
     background: #0d1117;
     border: 1px solid var(--border);
@@ -159,6 +170,8 @@
   }
   .param-box {
     flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     background: #0d1117;
     border: 1px solid var(--border);
     border-radius: 7px;
@@ -268,9 +281,6 @@
     color: var(--muted);
     margin-top: 3px;
   }
-  @container sidebar (max-width: 435px) {
-    .fam-grid { grid-template-columns: repeat(2, 1fr); }
-  }
   @container sidebar (max-width: 380px) {
     .param-box { grid-template-columns: 1fr; }
     .ctrl-blocks { grid-template-columns: 1fr; }
@@ -344,6 +354,98 @@
     font-size: 11px;
     color: #c9d1d9;
   }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(1, 4, 9, 0.72);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 440px;
+    max-width: 92vw;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .modal-head h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+  .modal-close {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    border-radius: 5px;
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-close:hover { color: var(--text); background: #21262d; border-color: var(--border); }
+  .export-opt {
+    width: 100%;
+    text-align: left;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .export-opt:hover:not(:disabled) { border-color: var(--green); background: #132219; }
+  .export-opt:disabled { opacity: 0.45; cursor: not-allowed; }
+  .export-opt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .export-badge {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--blue);
+    background: rgba(88, 166, 255, 0.12);
+    border: 1px solid rgba(88, 166, 255, 0.3);
+    border-radius: 4px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+  .export-opt small { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .export-status {
+    font-size: 11px;
+    color: #c9d1d9;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    min-height: 31px;
+    line-height: 1.35;
+  }
 </style>
 </head>
 <body>
@@ -355,15 +457,23 @@
 
   <div>
     <div class="section-label">Rodzina struktury</div>
-    <div class="fam-grid">
-      <button class="fam-btn active" data-fam="tri_p">Ostry Schwarz-P (Tri-P)<small>Sheet / Skeletal · 54.7°</small></button>
-      <button class="fam-btn" data-fam="ogd">Ostry Diament<small>Sheet / Skeletal (2 lab.)</small></button>
-      <button class="fam-btn" data-fam="tri_gyroid">Ostry Gyroid<small>Chiralny · Sheet / Skel.</small></button>
-      <button class="fam-btn" data-fam="tri_fks">Ostry Fischer-Koch S<small>Kręty · Sheet / Skel.</small></button>
-      <button class="fam-btn" data-fam="l1">Voronoi D1/D2<small>Skeletal · Pręty L2</small></button>
-      <button class="fam-btn" data-fam="chiral_x">Chiral X<small>Z węzłem centralnym</small></button>
-      <button class="fam-btn" data-fam="chiral_woven">Chiral Woven<small>4 łuki BEZ węzła śr.</small></button>
-    </div>
+    <select id="fam-select" class="fam-select" aria-label="Rodzina struktury">
+      <optgroup label="Główne struktury">
+        <option value="tri_p" selected>Ostry Schwarz-P (Tri-P) — Sheet / Skeletal · 54.7°</option>
+        <option value="ogd">Ostry Diament — Sheet / Skeletal (2 lab.)</option>
+        <option value="l1">Voronoi D1/D2 — Skeletal · Pręty L2</option>
+        <option value="chiral_woven">Chiral Woven — 4 łuki BEZ węzła śr.</option>
+        <option value="chiral_x">Chiral X — Z węzłem centralnym</option>
+        <option value="anti_chiral_111">Anti-Chiral [111] — Łuki C · 3 osie bez wysp</option>
+      </optgroup>
+      <optgroup label="Pozostałe / eksperymentalne">
+        <option value="atc_3d">3ATC Anti-Chiral — Kratownica 3D · [111]/[001]</option>
+        <option value="tri_gyroid">Ostry Gyroid — Chiralny · Sheet / Skel.</option>
+        <option value="tri_fks">Ostry Fischer-Koch S — Kręty · Sheet / Skel.</option>
+        <!-- TEMP-CLIENT: Schoen I-WP (do wykomentowania po testach klienta) -->
+        <option value="iwp">Schoen I-WP — TPMS · [111]/[001] (Klient)</option>
+      </optgroup>
+    </select>
   </div>
 
   <div class="desc-box" id="fam-desc"></div>
@@ -423,7 +533,7 @@
       </div>
       <div class="btn-row">
         <button class="ctrl-btn" id="btn-baseplate">Baseplate 4 mm: WYŁ</button>
-        <button class="dl-btn" id="btn-export-stl" style="flex:1">⬇ Pobierz STL (40×40×40)</button>
+        <button class="dl-btn" id="btn-export-stl" style="flex:1">⬇ Pobierz… (40×40×40)</button>
       </div>
     </div>
   </div>
@@ -442,6 +552,28 @@
     <b>LPM</b> obrót &nbsp;·&nbsp; <b>Scroll</b> zoom &nbsp;·&nbsp; <b>MMB / PPM</b> przesuwanie &nbsp;·&nbsp; <b>ViewCube</b> szybkie widoki
   </div>
 </main>
+
+<div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="export-modal-title">Eksport geometrii</h2>
+      <button type="button" class="modal-close" id="export-modal-close" title="Zamknij">×</button>
+    </div>
+    <button type="button" class="export-opt" id="exp-stl-raw">
+      <span class="export-opt-top"><span>Czysty STL</span><span class="export-badge">128³ · 0.32 mm</span></span>
+      <small>Surowa siatka Kuhn Marching Tetrahedra bez wygładzania (podgląd zostaje w obecnej rozdzielczości).</small>
+    </button>
+    <button type="button" class="export-opt" id="exp-stl-smooth">
+      <span class="export-opt-top"><span>Wygładzony STL</span><span class="export-badge">128³ · Taubin</span></span>
+      <small>Bezskurczowe wygładzanie Taubina (3 iteracje λ=+0.50 / μ=−0.53) z zamrożeniem granic bryły.</small>
+    </button>
+    <button type="button" class="export-opt" id="exp-brep-step">
+      <span class="export-opt-top"><span>STEP (B-Rep)</span><span class="export-badge">Build123d · .py → .step</span></span>
+      <small id="exp-brep-desc">Pobiera gotowy skrypt Python (build123d / OpenCASCADE) z aktualnymi parametrami do wygenerowania gładkiego pliku .step.</small>
+    </button>
+    <div class="export-status" id="export-status">Wybierz format eksportu.</div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -868,6 +1000,62 @@
         { key: "w", type: "range", label: "Półszerokość (w)", min: 0.5, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
         { key: "h", type: "range", label: "Półwysokość (h)", min: 0.5, max: 4.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
       ]
+    },
+    atc_3d: {
+      desc: {
+        title: "3ATC (3D Anti-Tetrachiral Lattice)",
+        geo: "Kratownica antychiralna 3D złożona ze sztywnych węzłów sześciennych (a×a×a) i 6 prostych mimośrodowych belek (przesunięcie e, odbicie lustrzane sąsiednich węzłów we wszystkich 3 osiach). W orientacji [111] ściany leżą pod 54.7°–66°, a węzły parzystości sx=sy=sz mają samonośną ramę bez wiszącego naroża.",
+        formula: `<code>(u_x,u_y,u_z) = (s_x l_x, s_y l_y, s_z l_z)</code>, <code>s_i=(−1)^{n_i}</code>; 6 belek cyklicznych <code>+X:(−e,+e), +Y:(+e,−e), +Z:(−e,+e)</code> o przekroju <code>w×w</code> + węzeł <code>a=2e+w</code>; obrót <code>R_[111]</code> + skala Z <code>α_z</code>, łączenie <code>smin(d_hub, d_arms, fillet)</code>.`,
+        params: `<code>Orientacja</code> = [111] (samonośna) lub [001] (klasyczna referencyjna); <code>Typ węzłów</code> = samonośne (otwarta rama na 2/8 parzystości) lub pełne sześciany; <code>Gęstość siatki</code> = skok węzłów L∈{20, 15, 11.5} mm; <code>α_z</code> = rozciągnięcie osi Z; <code>e</code> = mimośród belek (% L); <code>w</code> = grubość belki (w×w); <code>fillet</code> = promień wyokrąglenia węzłów; <code>Przesunięcie Z</code> = faza pionowa siatki (% okresu 2·L·α_z/√3).`
+      },
+      defaults: { orient: "111", hubMode: "self", cells: 3, az: 1.35, ePct: 17.0, w: 2.0, fillet: 0.0, shiftZ: 45 },
+      controls: [
+        { key: "orient", type: "toggle", label: "Orientacja", opts: [["111","[111] (samonośny)"],["001","[001] (klasyczny)"]] },
+        { key: "hubMode", type: "toggle", label: "Typ węzłów", opts: [["self","Samonośne (bez wysp)"],["full","Pełne węzły"]] },
+        { key: "cells", type: "toggle", label: "Gęstość siatki (L)", opts: [[1,"1×1 (20 mm)"],[2,"2×2 (15 mm)"],[3,"3×3 (11.5 mm)"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.00, max: 2.10, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "ePct", type: "range", label: "Mimośród belek (e)", min: 8.0, max: 25.0, step: 1.0, fmt: v => v.toFixed(0) + "%" },
+        { key: "w", type: "range", label: "Grubość belki (w)", min: 0.8, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "fillet", type: "range", label: "Zaokrąglenie (fillet)", min: 0.0, max: 1.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "shiftZ", type: "range", label: "Przesunięcie fazy Z", min: 0, max: 100, step: 5, fmt: v => v.toFixed(0) + "%" },
+      ]
+    },
+    anti_chiral_111: {
+      desc: {
+        title: "Anti-Chiral [111] (Kratownica antychiralna 3D w orientacji [111])",
+        geo: "Kratownica sześcienna obrócona osią [111] wzdłuż +Z, w której wszystkie 3 rodziny prętów tworzą poziome łuki C o naprzemiennym zwrocie (−1)^(i+j+k) — węzły parzyste i nieparzyste skręcają się przeciwbieżnie przy ściśle rosnącej współrzędnej Z (brak wysp).",
+        formula: `<code>p(u) = c_0 + u·(c_1−c_0) + (−1)^(i+j+k)·bow·sin(πu)·o_⊥</code>, <code>u∈[0,1]</code>, <code>o_⊥,z = 0</code>; obrót <code>R_[111]</code> + skala Z <code>α_z</code>; przekrój rombowy <code>|a|/w + |b|/h ≤ 1</code> lub kołowy, <code>smin(d_1, d_2, smin)</code>.`,
+        params: `<code>Przekrój</code> = romb (oś Z) lub koło; <code>Gęstość siatki</code> = skok kryształu L∈{24, 16, 12} mm; <code>α_z</code> = rozciągnięcie osi Z; <code>bow</code> = poziome ugięcie łuku C (% L); <code>w, h</code> = półszerokość i półwysokość pręta; <code>smin</code> = promień wyokrąglenia węzłów.`
+      },
+      defaults: { profile: "diamond", cells: 3, az: 1.50, bow: 23.0, w: 2.0, h: 2.0, smin: 0.3 },
+      controls: [
+        { key: "profile", type: "toggle", label: "Przekrój pręta", opts: [["diamond","Romb ◇"],["round","Okrągły ●"]] },
+        { key: "cells", type: "toggle", label: "Gęstość siatki (L)", opts: [[1,"1×1 (24 mm)"],[2,"2×2 (16 mm)"],[3,"3×3 (12 mm)"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.40, max: 2.40, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "bow", type: "range", label: "Ugięcie łuków C (bow)", min: 0.0, max: 30.0, step: 1.0, fmt: v => v.toFixed(0) + "%" },
+        { key: "w", type: "range", label: "Półszerokość (w)", min: 0.5, max: 3.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "h", type: "range", label: "Półwysokość (h)", min: 0.5, max: 4.0, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+        { key: "smin", type: "range", label: "Promień węzłów (smin)", min: 0.3, max: 2.5, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
+    },
+    // TEMP-CLIENT: Schoen I-WP
+    iwp: {
+      desc: {
+        title: "Schoen I-WP (TPMS I-Wrapped Package)",
+        geo: "Asymetryczna powierzchnia TPMS dzieląca objętość na 8-ramienny labirynt BCC (I) i otaczającą go klatkę (WP). W orientacji [111] przy rozciągnięciu Z eliminuje wiszące wyspy i redukuje poziome mostki.",
+        formula: `<code>2[C_k(u)C_k(v)+C_k(v)C_k(w)+C_k(w)C_k(u)] − [C_k(2u)+C_k(2v)+C_k(2w)] = 0</code>, gdzie <code>(u,v,w)=k_x·R_[111]^T·(x,y,z/α_z)</code> (lub <code>(k_x x, k_x y, k_z z)</code> dla <code>[001]</code>); normalizacja <code>‖(g_x,g_y,(1−0.85·g)g_z)‖</code>.`,
+        params: `<code>Orientacja</code> = [111] (samonośna) lub [001] (klasyczna); <code>Typ</code> = powłoka (Sheet), szkielet BCC (I) lub klatka (WP); <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie osi Z; <code>k</code> = fala trójkątna; <code>gothic</code> = ostrzenie kalenic Z; <code>t</code> = grubość ścianki/wypełnienia.`
+      },
+      defaults: { orient: "111", mode: "skel_wp", cells: 3, az: 1.85, k: 0.00, gothic: 0.00, thick: 1.6 },
+      controls: [
+        { key: "orient", type: "toggle", label: "Orientacja", opts: [["111","[111] (samonośny)"],["001","[001] (klasyczny)"]] },
+        { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet"],["skel_i","Skel I (BCC)"],["skel_wp","Skel WP"]] },
+        { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
+        { key: "az", type: "range", label: "Rozciągnięcie Z (α_z)", min: 1.00, max: 2.20, step: 0.05, fmt: v => v.toFixed(2) + "×" },
+        { key: "k", type: "range", label: "Ostrość daszków ∧ (k)", min: 0.00, max: 1.00, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "gothic", type: "range", label: "Szpic daszków (gothic)", min: 0.00, max: 1.00, step: 0.05, fmt: v => v.toFixed(2) },
+        { key: "thick", type: "range", label: "Grubość ścianki / fill", min: 0.6, max: 3.6, step: 0.1, fmt: v => v.toFixed(1) + " mm" },
+      ]
     }
   };
 
@@ -913,8 +1101,8 @@
     const nc = p.cells | 0;
     const halfXY = 0.5 * pitch;
     const halfZ = 0.5 * cellZ;
-    const izMin = baseplate ? -1 : 0;
-    const izMax = Math.ceil(box / cellZ) - 1;
+    const izMin = -1;
+    const izMax = Math.ceil(box / cellZ);
     const swirlMm = (p.swirl || 0) * 0.01 * pitch;
     const bowMm = (p.bow || 0) * 0.01 * pitch;
     const curves = [];
@@ -965,9 +1153,88 @@
     return curves;
   }
 
-  function buildFieldAndMesh(fam, p, N, baseplate = false) {
+  const atcPitch = nc => (nc === 1 ? 20.0 : (nc === 2 ? 15.0 : 11.5));
+  const antiChiralPitch = nc => (nc === 1 ? 24.0 : (nc === 2 ? 16.0 : 12.0));
+
+  function buildAntiChiral111Polylines(p, gx0, gx1, gy0, gy1, gz0, gz1, zLat0, padXY, padZ) {
+    const invS2 = Math.SQRT1_2;
+    const invS6 = 1.0 / Math.sqrt(6.0);
+    const invS3 = 1.0 / Math.sqrt(3.0);
+    const L = antiChiralPitch(p.cells | 0);
+    const az = p.az;
+    const bowMm = (p.bow || 0) * 0.01 * L;
+    const mxy = bowMm + padXY;
+
+    const bx0 = gx0 - mxy, bx1 = gx1 + mxy;
+    const by0 = gy0 - mxy, by1 = gy1 + mxy;
+    const bz0 = gz0 - padZ, bz1 = gz1 + padZ;
+
+    let iMin = 1e9, iMax = -1e9, jMin = 1e9, jMax = -1e9, kMin = 1e9, kMax = -1e9;
+    const xs = [bx0, bx1], ys = [by0, by1], zs = [bz0, bz1];
+    for (let xi = 0; xi < 2; xi++) {
+      const u = xs[xi];
+      for (let yi = 0; yi < 2; yi++) {
+        const v = ys[yi];
+        for (let zi = 0; zi < 2; zi++) {
+          const w = (zs[zi] - zLat0) / az;
+          const ci = (u * invS2 + v * invS6 + w * invS3) / L;
+          const cj = (-u * invS2 + v * invS6 + w * invS3) / L;
+          const ck = (-2.0 * v * invS6 + w * invS3) / L;
+          if (ci < iMin) iMin = ci; if (ci > iMax) iMax = ci;
+          if (cj < jMin) jMin = cj; if (cj > jMax) jMax = cj;
+          if (ck < kMin) kMin = ck; if (ck > kMax) kMax = ck;
+        }
+      }
+    }
+    iMin = Math.floor(iMin) - 1; iMax = Math.ceil(iMax) + 1;
+    jMin = Math.floor(jMin) - 1; jMax = Math.ceil(jMax) + 1;
+    kMin = Math.floor(kMin) - 1; kMax = Math.ceil(kMax) + 1;
+
+    const rawEdges = [[1,0,0],[0,1,0],[0,0,1]];
+    const edges = rawEdges.map(([di, dj, dk]) => {
+      const edx = L * (di - dj) * invS2;
+      const edy = L * (di + dj - 2 * dk) * invS6;
+      const edz = L * az * (di + dj + dk) * invS3;
+      const rXY = Math.hypot(edx, edy) + 1e-12;
+      return { edx, edy, edz, ohx: -edy / rXY, ohy: edx / rXY };
+    });
+
+    const curves = [];
+    const nSeg = 10;
+    for (let i = iMin; i <= iMax; i++) {
+      for (let j = jMin; j <= jMax; j++) {
+        for (let k = kMin; k <= kMax; k++) {
+          const wx0 = L * (i - j) * invS2;
+          const wy0 = L * (i + j - 2 * k) * invS6;
+          const wz0 = zLat0 + L * az * (i + j + k) * invS3;
+          const sgn = (((i + j + k) & 1) === 0) ? 1 : -1;
+          for (let ei = 0; ei < 3; ei++) {
+            const e = edges[ei];
+            const wx1 = wx0 + e.edx, wy1 = wy0 + e.edy, wz1 = wz0 + e.edz;
+            if (Math.max(wx0, wx1) < bx0 || Math.min(wx0, wx1) > bx1) continue;
+            if (Math.max(wy0, wy1) < by0 || Math.min(wy0, wy1) > by1) continue;
+            if (Math.max(wz0, wz1) < bz0 || Math.min(wz0, wz1) > bz1) continue;
+            const pts = [];
+            for (let s = 0; s <= nSeg; s++) {
+              const u = s / nSeg;
+              const env = sgn * bowMm * Math.sin(Math.PI * u);
+              pts.push([
+                wx0 + u * e.edx + env * e.ohx,
+                wy0 + u * e.edy + env * e.ohy,
+                wz0 + u * e.edz
+              ]);
+            }
+            curves.push(pts);
+          }
+        }
+      }
+    }
+    return curves;
+  }
+
+  function buildFieldAndMesh(fam, p, N, baseplate = false, forExport = false) {
     const t0 = performance.now();
-    const isImplicit = (fam === "ogd" || fam === "l1" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks");
+    const isImplicit = (fam === "ogd" || fam === "l1" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp");
     const BOX = 40.0;
     const BP_H = baseplate ? 4.0 : 0.0;
     const x0 = -20.0, x1 = 20.0;
@@ -989,7 +1256,7 @@
     const nc = p.cells | 0;
     const Lxy = BOX / nc;
 
-    if (fam === "ogd" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks") {
+    if (fam === "ogd" || fam === "tri_p" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp") {
       const kx = 2 * Math.PI / Lxy;
       const kz = kx / p.az;
       const k = p.k;
@@ -1042,7 +1309,7 @@
             }
           }
         }
-      } else {
+      } else if (fam === "tri_fks") {
         // Sharp Fischer-Koch S (F-KS)
         for (let i = 0; i < nx; i++) {
           const x = gx0 + i * dx;
@@ -1056,6 +1323,46 @@
               const zLocal = (gz0 + q * dz) - zLat0;
               const sz = triWave(kz * zLocal, k), cz = triWave(kz * zLocal + hpi, k), c2z = triWave(2 * kz * zLocal + hpi, k);
               raw[off + q] = t1 * cz + t2 * sz + gzW * (t3 * c2z);
+            }
+          }
+        }
+      } else {
+        // TEMP-CLIENT: Schoen I-WP in [111] or [001] orientation
+        if (p.orient !== "001") {
+          const invS2 = Math.SQRT1_2;
+          const invS6 = 1.0 / Math.sqrt(6.0);
+          const invS3 = 1.0 / Math.sqrt(3.0);
+          const invAz = 1.0 / p.az;
+          for (let i = 0; i < nx; i++) {
+            const x = gx0 + i * dx;
+            for (let j = 0; j < ny; j++) {
+              const y = gy0 + j * dy;
+              const off = (i * ny + j) * nz;
+              for (let q = 0; q < nz; q++) {
+                const zu = ((gz0 + q * dz) - zLat0) * invAz;
+                const px = (x * invS2 + y * invS6 + zu * invS3) * kx;
+                const py = (-x * invS2 + y * invS6 + zu * invS3) * kx;
+                const pz = (-2.0 * y * invS6 + zu * invS3) * kx;
+                const cx = triWave(px + hpi, k), cy = triWave(py + hpi, k), cz = triWave(pz + hpi, k);
+                const c2x = triWave(2 * px + hpi, k), c2y = triWave(2 * py + hpi, k), c2z = triWave(2 * pz + hpi, k);
+                raw[off + q] = 2.0 * (cx * cy + cy * cz + cz * cx) - (c2x + c2y + c2z);
+              }
+            }
+          }
+        } else {
+          for (let i = 0; i < nx; i++) {
+            const x = gx0 + i * dx;
+            const cx = triWave(kx * x + hpi, k), c2x = triWave(2 * kx * x + hpi, k);
+            for (let j = 0; j < ny; j++) {
+              const y = gy0 + j * dy;
+              const cy = triWave(kx * y + hpi, k), c2y = triWave(2 * kx * y + hpi, k);
+              const cxy = cx * cy, cxySum = cx + cy, c2xy = c2x + c2y;
+              const off = (i * ny + j) * nz;
+              for (let q = 0; q < nz; q++) {
+                const zLocal = (gz0 + q * dz) - zLat0;
+                const cz = triWave(kz * zLocal + hpi, k), c2z = triWave(2 * kz * zLocal + hpi, k);
+                raw[off + q] = 2.0 * (cxy + cxySum * cz) - (c2xy + c2z);
+              }
             }
           }
         }
@@ -1085,7 +1392,11 @@
             const gm = Math.hypot(gx, gy, anisoZ * gz) + 1e-6;
             const sd = raw[idx] / gm;
             if (sdGrid) sdGrid[idx] = sd;
-            const val = p.mode === "sheet" ? (Math.abs(sd) - halfT) : (sd + (p.thick - 1.0) * 1.4 - 0.5);
+            let val;
+            if (p.mode === "sheet") val = Math.abs(sd) - halfT;
+            else if (fam === "iwp" && p.mode === "skel_i") val = -sd + (4.0 - 1.15 * p.thick) * (Lxy / 20.0);
+            else if (fam === "iwp" && p.mode === "skel_wp") val = sd + (3.2 - 0.80 * p.thick) * (Lxy / 20.0);
+            else val = sd + (p.thick - 1.0) * 1.4 - 0.5;
             let fVal = Math.max(val, bBox);
             if (baseplate) {
               const phiBase = Math.max(bxy, Math.max(z0 - z, z - zLat0));
@@ -1257,34 +1568,124 @@
           }
         }
       }
+    } else if (fam === "atc_3d") {
+      // Exact analytical O(1) SDF for 3ATC (3D Anti-Tetrachiral Lattice) in [111] or [001] orientation
+      const L = atcPitch(nc);
+      const hw = 0.5 * p.w;
+      const e = Math.min(p.ePct * 0.01 * L, 0.5 * L - hw - 0.6);
+      const h = e + hw;
+      const invAz = 1.0 / p.az;
+      const fil = p.fillet || 0.0;
+      const is111 = (p.orient !== "001");
+      const useSelfHub = (p.hubMode !== "full");
+      const invS2 = Math.SQRT1_2;
+      const invS6 = 1.0 / Math.sqrt(6.0);
+      const invS3 = 1.0 / Math.sqrt(3.0);
+      const zPeriod = is111 ? (2.0 * L * p.az * invS3) : (2.0 * L * p.az);
+      const shiftMm = ((p.shiftZ || 0) * 0.01) * zPeriod;
+      const boxRaw = (dx_, dy_, dz_) => {
+        const ox = dx_ > 0 ? dx_ : 0;
+        const oy = dy_ > 0 ? dy_ : 0;
+        const oz = dz_ > 0 ? dz_ : 0;
+        const ins = dx_ > dy_ ? (dx_ > dz_ ? dx_ : dz_) : (dy_ > dz_ ? dy_ : dz_);
+        return Math.hypot(ox, oy, oz) + (ins < 0 ? ins : 0);
+      };
+      for (let i = 0; i < nx; i++) {
+        const x = gx0 + i * dx;
+        const bx = Math.max(x0 - x, x - x1);
+        for (let j = 0; j < ny; j++) {
+          const y = gy0 + j * dy;
+          const by = Math.max(y0 - y, y - y1);
+          const bxy = Math.max(bx, by);
+          const off = (i * ny + j) * nz;
+          for (let q = 0; q < nz; q++) {
+            const z = gz0 + q * dz;
+            const bBox = Math.max(bxy, Math.max(z0 - z, z - z1));
+            const zu = ((z - zLat0) - shiftMm) * invAz;
+            let cx, cy, cz;
+            if (is111) {
+              cx = x * invS2 + y * invS6 + zu * invS3;
+              cy = -x * invS2 + y * invS6 + zu * invS3;
+              cz = -2.0 * y * invS6 + zu * invS3;
+            } else {
+              cx = x; cy = y; cz = zu;
+            }
+            const ni = Math.round(cx / L);
+            const nj = Math.round(cy / L);
+            const nk = Math.round(cz / L);
+            const lx = cx - ni * L;
+            const ly = cy - nj * L;
+            const lz = cz - nk * L;
+            const sx = ((ni & 1) === 0) ? 1.0 : -1.0;
+            const sy = ((nj & 1) === 0) ? 1.0 : -1.0;
+            const sz = ((nk & 1) === 0) ? 1.0 : -1.0;
+            const ux = sx * lx, uy = sy * ly, uz = sz * lz;
+
+            const dPx = boxRaw(-h - ux, Math.abs(uy + e) - hw, Math.abs(uz - e) - hw);
+            const dMx = boxRaw(ux - h,  Math.abs(uy - e) - hw, Math.abs(uz + e) - hw);
+            const dPy = boxRaw(Math.abs(ux - e) - hw, -h - uy, Math.abs(uz + e) - hw);
+            const dMy = boxRaw(Math.abs(ux + e) - hw, uy - h,  Math.abs(uz - e) - hw);
+            const dPz = boxRaw(Math.abs(ux + e) - hw, Math.abs(uy - e) - hw, -h - uz);
+            const dMz = boxRaw(Math.abs(ux - e) - hw, Math.abs(uy + e) - hw, uz - h);
+            const dArms = Math.min(dPx, dMx, dPy, dMy, dPz, dMz);
+
+            let dHub;
+            if (is111 && useSelfHub && sx === sy && sy === sz) {
+              const dR1 = boxRaw(Math.abs(lx - e) - hw, Math.abs(ly - e) - hw, Math.abs(lz) - h);
+              const dR2 = boxRaw(Math.abs(lx) - h, Math.abs(ly - e) - hw, Math.abs(lz - e) - hw);
+              const dR3 = boxRaw(Math.abs(lx - e) - hw, Math.abs(ly) - h, Math.abs(lz - e) - hw);
+              dHub = Math.min(dR1, dR2, dR3);
+            } else {
+              dHub = boxRaw(Math.abs(lx) - h, Math.abs(ly) - h, Math.abs(lz) - h);
+            }
+
+            const dLat = fil > 0.001 ? smin(dHub, dArms, fil) : Math.min(dHub, dArms);
+            let fVal = Math.max(dLat, bBox);
+            if (baseplate) {
+              const phiBase = Math.max(bxy, Math.max(z0 - z, z - zLat0));
+              if (phiBase < fVal) fVal = phiBase;
+            }
+            phi[off + q] = fVal;
+          }
+        }
+      }
     } else {
-      // Strut-based Chiral X / Chiral Woven inset inside 40×40×40 mm so outer corner nodes keep full cross-section
+      // Strut-based Chiral X / Chiral Woven / Anti-Chiral [111]
       const isDiamond = p.profile === "diamond";
       const hw = p.w, hh = p.h;
       const invW = 1 / hw, invH = 1 / hh;
       const normD = Math.hypot(invW, invH);
       const cornerR = isDiamond ? 0.38 : 0.0;
-      const scaleR = isDiamond ? (1.0 + cornerR * normD) : 1.0;
-      const wEff = hw * scaleR, hEff = hh * scaleR;
-      const bFrac = fam === "chiral_woven"
-        ? (2.0 * (p.bow || 0) * 0.01 * Math.SQRT2)
-        : (2.0 * 2.598 * (p.swirl || 0) * 0.01 * Math.SQRT2);
-      const d1c = 1.0 + bFrac, d2c = Math.abs(1.0 - bFrac);
-      const maxUx = Math.max(d1c, d2c) / Math.hypot(d1c, d2c);
-      const tzCorner = p.az / Math.hypot(d1c, d2c, p.az);
-      const kBlendApprox = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * (BOX / nc));
-      const rawInset = (isDiamond
-        ? Math.max(wEff * maxUx, hEff * tzCorner * maxUx)
-        : (0.5 * (hw + hh))) + 0.25 * kBlendApprox + 0.05;
-      const inset = Math.min(rawInset, BOX * 0.25);
-      const spanXY = BOX - 2.0 * inset;
-      const xLat0 = -0.5 * spanXY;
-      const pitch = spanXY / nc;
-      const cellZ = pitch * p.az;
-      const kBlend = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * pitch);
-      const curves = buildStrutPolylines(fam, p, xLat0, zLat0, BOX, pitch, cellZ, baseplate);
-      const padXY = hw + kBlend + 0.6;
-      const padZ = hh + kBlend + 0.6;
+      let kBlend, padXY, padZ, curves;
+      if (fam === "anti_chiral_111") {
+        kBlend = p.smin;
+        padXY = hw + kBlend + 0.6;
+        padZ = hh + kBlend + 0.6;
+        curves = buildAntiChiral111Polylines(p, gx0, gx1, gy0, gy1, gz0, gz1, zLat0, padXY, padZ);
+      } else {
+        // Inset inside 40×40×40 mm so outer corner nodes keep full cross-section
+        const scaleR = isDiamond ? (1.0 + cornerR * normD) : 1.0;
+        const wEff = hw * scaleR, hEff = hh * scaleR;
+        const bFrac = fam === "chiral_woven"
+          ? (2.0 * (p.bow || 0) * 0.01 * Math.SQRT2)
+          : (2.0 * 2.598 * (p.swirl || 0) * 0.01 * Math.SQRT2);
+        const d1c = 1.0 + bFrac, d2c = Math.abs(1.0 - bFrac);
+        const maxUx = Math.max(d1c, d2c) / Math.hypot(d1c, d2c);
+        const tzCorner = p.az / Math.hypot(d1c, d2c, p.az);
+        const kBlendApprox = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * (BOX / nc));
+        const rawInset = (isDiamond
+          ? Math.max(wEff * maxUx, hEff * tzCorner * maxUx)
+          : (0.5 * (hw + hh))) + 0.25 * kBlendApprox + 0.05;
+        const inset = Math.min(rawInset, BOX * 0.25);
+        const spanXY = BOX - 2.0 * inset;
+        const xLat0 = -0.5 * spanXY;
+        const pitch = spanXY / nc;
+        const cellZ = pitch * p.az;
+        kBlend = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * pitch);
+        curves = buildStrutPolylines(fam, p, xLat0, zLat0, BOX, pitch, cellZ, baseplate);
+        padXY = hw + kBlend + 0.6;
+        padZ = hh + kBlend + 0.6;
+      }
 
       // Precompute segment frames (skipping segments completely outside the clip box)
       const segs = [];
@@ -1401,11 +1802,87 @@
         }
       }
     }
-    const relDens = totCnt > 0 ? (100 * inCnt / totCnt) : 0;
+    let relDens = totCnt > 0 ? (100 * inCnt / totCnt) : 0;
 
-    const mesh = sdGrid
+    let mesh = sdGrid
       ? extractSheetIsosurface(sdGrid, 0.5 * p.thick, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1, x0, x1, y0, y1, z0, z1, zLat0, baseplate)
       : extractIsosurface(phi, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1);
+
+    // Prune detached 3D floating mesh components not anchored to the bottom plate (fast integer-keyed Union-Find)
+    if (mesh.triCount > 0) {
+      const origTriCount = mesh.triCount;
+      const mPos = mesh.pos, mNrm = mesh.nrm;
+      const parent = new Int32Array(origTriCount);
+      const tMinZ = new Float32Array(origTriCount);
+      const vMap = new Map();
+      const find = idx => {
+        let r = idx;
+        while (parent[r] !== r) r = parent[r];
+        let cur = idx;
+        while (parent[cur] !== r) { const nxt = parent[cur]; parent[cur] = r; cur = nxt; }
+        return r;
+      };
+      for (let t = 0; t < origTriCount; t++) {
+        parent[t] = t;
+        let mz = 1e9;
+        const base = t * 9;
+        for (let k = 0; k < 3; k++) {
+          const o = base + k * 3;
+          const vx = mPos[o], vy = mPos[o + 1], vz = mPos[o + 2];
+          if (vz < mz) mz = vz;
+          const qx = Math.round((vx + 30.0) * 200.0);
+          const qy = Math.round((vy + 30.0) * 200.0);
+          const qz = Math.round((vz + 10.0) * 200.0);
+          const key = (qx * 16384 + qy) * 16384 + qz;
+          const prev = vMap.get(key);
+          if (prev !== undefined) {
+            const ra = find(t), rb = find(prev);
+            if (ra !== rb) parent[ra] = rb;
+          } else {
+            vMap.set(key, t);
+          }
+        }
+        tMinZ[t] = mz;
+      }
+      const rootMinZ = new Float32Array(origTriCount);
+      rootMinZ.fill(1e9);
+      for (let t = 0; t < origTriCount; t++) {
+        const r = find(t);
+        if (tMinZ[t] < rootMinZ[r]) rootMinZ[r] = tMinZ[t];
+      }
+      const zAnchorMax = z0 + 0.35;
+      let keptT = 0;
+      for (let t = 0; t < origTriCount; t++) {
+        if (rootMinZ[parent[t]] <= zAnchorMax) keptT++;
+      }
+      if (keptT > 0 && keptT < origTriCount) {
+        const outPos = new Float32Array(keptT * 9);
+        const outNrm = new Float32Array(keptT * 9);
+        let wp = 0;
+        for (let t = 0; t < origTriCount; t++) {
+          if (rootMinZ[parent[t]] <= zAnchorMax) {
+            const rp = t * 9;
+            for (let m = 0; m < 9; m++) {
+              outPos[wp + m] = mPos[rp + m];
+              outNrm[wp + m] = mNrm[rp + m];
+            }
+            wp += 9;
+          }
+        }
+        mesh = { pos: outPos, nrm: outNrm, triCount: keptT };
+        relDens *= (keptT / origTriCount);
+      }
+    }
+
+    // Fast return path for high-res export (skips WebGL dispPos & angle breakdown)
+    if (forExport) {
+      return {
+        rawPos: mesh.pos, nrm: mesh.nrm, triCount: mesh.triCount,
+        x0, x1, y0, y1, z0, z1, zLat0,
+        dims: [+(x1-x0).toFixed(1), +(y1-y0).toFixed(1), +(z1-z0).toFixed(1)],
+        ms: Math.round(performance.now() - t0)
+      };
+    }
 
     // Measure overhang / verticality angle breakdown (excluding outer box trim caps & baseplate!)
     const pos = mesh.pos, nrm = mesh.nrm;
@@ -1467,6 +1944,413 @@
     };
   }
 
+  // ====== Zero-Shrinkage Taubin Smoothing (boundary-pinned per axis) ======
+  function smoothMeshTaubin(meshData, baseplate, iters = 3) {
+    const mPos = meshData.rawPos, mNrm = meshData.nrm, nT = meshData.triCount;
+    if (nT === 0) return meshData;
+    const x0 = meshData.x0 ?? -20.0, x1 = meshData.x1 ?? 20.0;
+    const y0 = meshData.y0 ?? -20.0, y1 = meshData.y1 ?? 20.0;
+    const z0 = meshData.z0 ?? 0.0, z1 = meshData.z1 ?? (baseplate ? 44.0 : 40.0);
+    const zLat0 = meshData.zLat0 ?? (baseplate ? 4.0 : 0.0);
+    const tol = 0.08;
+
+    const vMap = new Map();
+    const vList = [];
+    const F = new Int32Array(nT * 3);
+    for (let t = 0; t < nT; t++) {
+      const tb = t * 9, fb = t * 3;
+      for (let k = 0; k < 3; k++) {
+        const o = tb + k * 3;
+        const vx = mPos[o], vy = mPos[o + 1], vz = mPos[o + 2];
+        const qx = Math.round((vx + 30.0) * 200.0);
+        const qy = Math.round((vy + 30.0) * 200.0);
+        const qz = Math.round((vz + 10.0) * 200.0);
+        const key = (qx * 16384 + qy) * 16384 + qz;
+        let vi = vMap.get(key);
+        if (vi === undefined) {
+          vi = (vList.length / 3) | 0;
+          vMap.set(key, vi);
+          vList.push(vx, vy, vz);
+        }
+        F[fb + k] = vi;
+      }
+    }
+
+    const nV = (vList.length / 3) | 0;
+    const V = new Float32Array(vList);
+    const pinMask = new Uint8Array(nV);
+    for (let v = 0; v < nV; v++) {
+      const o = v * 3;
+      const vx = V[o], vy = V[o + 1], vz = V[o + 2];
+      let m = 0;
+      if (Math.abs(vx - x0) < tol || Math.abs(vx - x1) < tol) m |= 1;
+      if (Math.abs(vy - y0) < tol || Math.abs(vy - y1) < tol) m |= 2;
+      if (Math.abs(vz - z0) < tol || Math.abs(vz - z1) < tol || (baseplate && Math.abs(vz - zLat0) < tol)) m |= 4;
+      pinMask[v] = m;
+    }
+
+    const sumX = new Float32Array(nV);
+    const sumY = new Float32Array(nV);
+    const sumZ = new Float32Array(nV);
+    const deg = new Uint16Array(nV);
+    const weights = [0.50, -0.53];
+    for (let it = 0; it < iters; it++) {
+      for (let wi = 0; wi < 2; wi++) {
+        const w = weights[wi];
+        sumX.fill(0); sumY.fill(0); sumZ.fill(0); deg.fill(0);
+        for (let t = 0; t < nT; t++) {
+          const fb = t * 3;
+          const a = F[fb], b = F[fb + 1], c = F[fb + 2];
+          const ax = V[a*3], ay = V[a*3+1], az = V[a*3+2];
+          const bx = V[b*3], by = V[b*3+1], bz = V[b*3+2];
+          const cx = V[c*3], cy = V[c*3+1], cz = V[c*3+2];
+          sumX[a] += bx + cx; sumY[a] += by + cy; sumZ[a] += bz + cz; deg[a] += 2;
+          sumX[b] += ax + cx; sumY[b] += ay + cy; sumZ[b] += az + cz; deg[b] += 2;
+          sumX[c] += ax + bx; sumY[c] += ay + by; sumZ[c] += az + bz; deg[c] += 2;
+        }
+        for (let v = 0; v < nV; v++) {
+          const d = deg[v];
+          if (d === 0) continue;
+          const invD = 1.0 / d;
+          const o = v * 3;
+          const pm = pinMask[v];
+          if ((pm & 1) === 0) V[o]     += w * (sumX[v] * invD - V[o]);
+          if ((pm & 2) === 0) V[o + 1] += w * (sumY[v] * invD - V[o + 1]);
+          if ((pm & 4) === 0) V[o + 2] += w * (sumZ[v] * invD - V[o + 2]);
+        }
+      }
+    }
+
+    const outPos = new Float32Array(nT * 9);
+    const outNrm = new Float32Array(nT * 9);
+    for (let t = 0; t < nT; t++) {
+      const fb = t * 3, o = t * 9;
+      const a = F[fb] * 3, b = F[fb + 1] * 3, c = F[fb + 2] * 3;
+      const ax = V[a], ay = V[a+1], az = V[a+2];
+      const bx = V[b], by = V[b+1], bz = V[b+2];
+      const cx = V[c], cy = V[c+1], cz = V[c+2];
+      outPos[o]   = ax; outPos[o+1] = ay; outPos[o+2] = az;
+      outPos[o+3] = bx; outPos[o+4] = by; outPos[o+5] = bz;
+      outPos[o+6] = cx; outPos[o+7] = cy; outPos[o+8] = cz;
+      const ux = bx - ax, uy = by - ay, uz = bz - az;
+      const vx = cx - ax, vy = cy - ay, vz = cz - az;
+      let nx_ = uy * vz - uz * vy;
+      let ny_ = uz * vx - ux * vz;
+      let nz_ = ux * vy - uy * vx;
+      const len = Math.hypot(nx_, ny_, nz_);
+      if (len > 1e-10) {
+        nx_ /= len; ny_ /= len; nz_ /= len;
+      } else {
+        nx_ = mNrm[o]; ny_ = mNrm[o + 1]; nz_ = mNrm[o + 2];
+      }
+      outNrm[o] = outNrm[o+3] = outNrm[o+6] = nx_;
+      outNrm[o+1] = outNrm[o+4] = outNrm[o+7] = ny_;
+      outNrm[o+2] = outNrm[o+5] = outNrm[o+8] = nz_;
+    }
+    return { ...meshData, rawPos: outPos, nrm: outNrm };
+  }
+
+  // ====== Standalone Build123d B-Rep STEP Script Generator ======
+  const BREP_FAMS = new Set(["chiral_woven", "chiral_x", "anti_chiral_111", "atc_3d"]);
+
+  function downloadTextFile(text, filename) {
+    const blob = new Blob([text], { type: "text/x-python;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function generateBrepStepScript(fam, p, baseplate) {
+    if (!BREP_FAMS.has(fam)) return "";
+    const dimsTag = baseplate ? "40x40x44_bp4mm" : "40x40x40";
+    const outStep = `${fam}_${dimsTag}.step`;
+    const cfg = JSON.stringify({ fam, p, baseplate: !!baseplate, outStep });
+    return `"""Auto-generated B-Rep STEP exporter (Build123d / OpenCASCADE)
+Source: TPMS & Lattice Parametryczne Studio 3D
+Family: ${fam}
+Dims: ${baseplate ? "40x40x44 mm (with 4 mm baseplate)" : "40x40x40 mm"}
+Run: python export_${fam}_${dimsTag}_brep.py
+"""
+import json
+import math
+from build123d import (
+    Align, Box, BuildLine, BuildPart, BuildSketch, Circle, Compound,
+    Locations, Plane, Polygon, Shape, Solid, Spline, Vector,
+    export_step, fillet, sweep,
+)
+
+CFG = json.loads(r'''${cfg}''')
+FAM = CFG["fam"]
+P = CFG["p"]
+BASEPLATE = CFG["baseplate"]
+OUT_STEP = CFG["outStep"]
+BOX = 40.0
+Z_LAT0 = 4.0 if BASEPLATE else 0.0
+CLIP_BOX = Solid.make_box(BOX, BOX, BOX, Plane(origin=(-20.0, -20.0, Z_LAT0)))
+
+
+def make_profile_face(origin, tangent, hw, hh, is_diamond):
+    t0 = tangent.normalized()
+    up = Vector(0, 0, 1)
+    x_dir = up.cross(t0)
+    x_dir = Vector(1, 0, 0) if x_dir.length < 1e-4 else x_dir.normalized()
+    plane = Plane(origin=origin, x_dir=x_dir, z_dir=t0)
+    with BuildSketch(plane) as sk:
+        if is_diamond:
+            Polygon((0.0, hh), (hw, 0.0), (0.0, -hh), (-hw, 0.0), align=None)
+            r = min(0.38, 0.45 * min(hw, hh))
+            if r > 1e-3:
+                fillet(sk.vertices(), radius=r)
+        else:
+            Circle(radius=0.5 * (hw + hh))
+    return sk.sketch.faces()[0]
+
+
+def sweep_curve(pts, hw, hh, is_diamond):
+    vecs = [Vector(*pt) for pt in pts]
+    with BuildLine() as bl:
+        Spline(*vecs)
+    path = bl.edges()[0]
+    face = make_profile_face(path.position_at(0.0), path.tangent_at(0.0), hw, hh, is_diamond)
+    return sweep(face, path=path, binormal=Vector(0, 0, 1))
+
+
+def clip_and_collect(solids):
+    clipped = []
+    for s in solids:
+        if s is None:
+            continue
+        bb = s.bounding_box()
+        if bb.max.X < -20.0 or bb.min.X > 20.0 or bb.max.Y < -20.0 or bb.min.Y > 20.0:
+            continue
+        if bb.max.Z < Z_LAT0 or bb.min.Z > Z_LAT0 + BOX:
+            continue
+        if bb.min.X >= -20.0 and bb.max.X <= 20.0 and bb.min.Y >= -20.0 and bb.max.Y <= 20.0 and bb.min.Z >= Z_LAT0 and bb.max.Z <= Z_LAT0 + BOX:
+            if s.volume > 1e-3:
+                clipped.append(s)
+            continue
+        inter = s.intersect(CLIP_BOX)
+        if inter is None:
+            continue
+        items = inter.solids() if hasattr(inter, "solids") else (list(inter) if isinstance(inter, list) else [inter])
+        for it in items:
+            if it.volume > 1e-3:
+                clipped.append(it)
+    return clipped
+
+
+def build_chiral_struts():
+    nc = int(P["cells"])
+    hw, hh = float(P["w"]), float(P["h"])
+    is_diamond = (P.get("profile", "diamond") == "diamond")
+    az = float(P["az"])
+    curves = []
+    if FAM == "anti_chiral_111":
+        L = 24.0 if nc == 1 else (16.0 if nc == 2 else 12.0)
+        bow_mm = float(P.get("bow", 0.0)) * 0.01 * L
+        inv_s2, inv_s6, inv_s3 = math.sqrt(0.5), 1.0 / math.sqrt(6.0), 1.0 / math.sqrt(3.0)
+        pad = max(hw, hh) + float(P.get("smin", 0.3)) + 0.6 + bow_mm
+        bx0, bx1, by0, by1 = -20.0 - pad, 20.0 + pad, -20.0 - pad, 20.0 + pad
+        bz0, bz1 = Z_LAT0 - pad, Z_LAT0 + BOX + pad
+        ci_vals, cj_vals, ck_vals = [], [], []
+        for u in (bx0, bx1):
+            for v in (by0, by1):
+                for z in (bz0, bz1):
+                    w = (z - Z_LAT0) / az
+                    ci_vals.append((u * inv_s2 + v * inv_s6 + w * inv_s3) / L)
+                    cj_vals.append((-u * inv_s2 + v * inv_s6 + w * inv_s3) / L)
+                    ck_vals.append((-2.0 * v * inv_s6 + w * inv_s3) / L)
+        i_min, i_max = math.floor(min(ci_vals)) - 1, math.ceil(max(ci_vals)) + 1
+        j_min, j_max = math.floor(min(cj_vals)) - 1, math.ceil(max(cj_vals)) + 1
+        k_min, k_max = math.floor(min(ck_vals)) - 1, math.ceil(max(ck_vals)) + 1
+        edges = []
+        for di, dj, dk in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+            edx = L * (di - dj) * inv_s2
+            edy = L * (di + dj - 2 * dk) * inv_s6
+            edz = L * az * (di + dj + dk) * inv_s3
+            rxy = math.hypot(edx, edy) + 1e-12
+            edges.append((edx, edy, edz, -edy / rxy, edx / rxy))
+        for i in range(i_min, i_max + 1):
+            for j in range(j_min, j_max + 1):
+                for k in range(k_min, k_max + 1):
+                    wx0 = L * (i - j) * inv_s2
+                    wy0 = L * (i + j - 2 * k) * inv_s6
+                    wz0 = Z_LAT0 + L * az * (i + j + k) * inv_s3
+                    sgn = 1.0 if ((i + j + k) & 1) == 0 else -1.0
+                    for edx, edy, edz, ohx, ohy in edges:
+                        wx1, wy1, wz1 = wx0 + edx, wy0 + edy, wz0 + edz
+                        if max(wx0, wx1) < bx0 or min(wx0, wx1) > bx1:
+                            continue
+                        if max(wy0, wy1) < by0 or min(wy0, wy1) > by1:
+                            continue
+                        if max(wz0, wz1) < bz0 or min(wz0, wz1) > bz1:
+                            continue
+                        pts = []
+                        for s in range(9):
+                            u = s / 8.0
+                            env = sgn * bow_mm * math.sin(math.pi * u)
+                            pts.append((wx0 + u * edx + env * ohx, wy0 + u * edy + env * ohy, wz0 + u * edz))
+                        curves.append(pts)
+    else:
+        inv_w, inv_h = 1.0 / hw, 1.0 / hh
+        norm_d = math.hypot(inv_w, inv_h)
+        corner_r = 0.38 if is_diamond else 0.0
+        scale_r = (1.0 + corner_r * norm_d) if is_diamond else 1.0
+        w_eff, h_eff = hw * scale_r, hh * scale_r
+        b_frac = (2.0 * float(P.get("bow", 0.0)) * 0.01 * math.sqrt(2.0)) if FAM == "chiral_woven" else (2.0 * 2.598 * float(P.get("swirl", 0.0)) * 0.01 * math.sqrt(2.0))
+        d1c, d2c = 1.0 + b_frac, abs(1.0 - b_frac)
+        max_ux = max(d1c, d2c) / math.hypot(d1c, d2c)
+        tz_c = az / math.hypot(d1c, d2c, az)
+        kb_app = float(P.get("smin", 0.8)) if FAM == "chiral_x" else min(0.35 * hw, 0.05 * (BOX / nc))
+        raw_ins = (max(w_eff * max_ux, h_eff * tz_c * max_ux) if is_diamond else 0.5 * (hw + hh)) + 0.25 * kb_app + 0.05
+        inset = min(raw_ins, BOX * 0.25)
+        span_xy = BOX - 2.0 * inset
+        x_lat0 = -0.5 * span_xy
+        pitch = span_xy / nc
+        cell_z = pitch * az
+        half_xy, half_z = 0.5 * pitch, 0.5 * cell_z
+        swirl_mm = float(P.get("swirl", 0.0)) * 0.01 * pitch
+        bow_mm = float(P.get("bow", 0.0)) * 0.01 * pitch
+        for ix in range(nc):
+            for iy in range(nc):
+                cx = x_lat0 + (ix + 0.5) * pitch
+                cy = x_lat0 + (iy + 0.5) * pitch
+                for iz in range(-1, math.ceil(BOX / cell_z) + 1):
+                    cz = Z_LAT0 + (iz + 0.5) * cell_z
+                    chir = (1.0 if (iz & 1) == 0 else -1.0) if FAM == "chiral_woven" else (1.0 if ((ix + iy) & 1) == 0 else -1.0)
+                    for sx, sy in ((-half_xy, -half_xy), (half_xy, -half_xy), (half_xy, half_xy), (-half_xy, half_xy)):
+                        r = math.hypot(sx, sy)
+                        tx, ty = (-sy / r) * chir, (sx / r) * chir
+                        pts = []
+                        for s in range(9):
+                            u = -1.0 + 2.0 * (s / 8.0)
+                            if FAM == "chiral_x":
+                                env = u * (1.0 - u * u) * 2.598
+                                pts.append((cx + u * sx + swirl_mm * env * tx, cy + u * sy + swirl_mm * env * ty, cz + u * half_z))
+                            else:
+                                bw = bow_mm * (1.0 - u * u)
+                                pts.append((cx + u * sx + bw * tx, cy + u * sy + bw * ty, cz + u * half_z))
+                        curves.append(pts)
+
+    solids = []
+    hub_pts = set()
+    for pts in curves:
+        solids.append(sweep_curve(pts, hw, hh, is_diamond))
+        for ep in (pts[0], pts[-1]):
+            hub_pts.add((round(ep[0], 2), round(ep[1], 2), round(ep[2], 2)))
+    r_hub = 0.52 * (hw + hh)
+    for hx, hy, hz in sorted(hub_pts):
+        if -25.0 <= hx <= 25.0 and -25.0 <= hy <= 25.0 and Z_LAT0 - 5.0 <= hz <= Z_LAT0 + BOX + 5.0:
+            solids.append(Solid.make_sphere(r_hub, Plane(origin=(hx, hy, hz))))
+    return clip_and_collect(solids)
+
+
+def build_atc_3d():
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_GTransform
+    from OCP.gp import gp_GTrsf, gp_Mat, gp_XYZ
+
+    nc = int(P["cells"])
+    L = 20.0 if nc == 1 else (15.0 if nc == 2 else 11.5)
+    w = float(P["w"])
+    hw = 0.5 * w
+    e = min(float(P["ePct"]) * 0.01 * L, 0.5 * L - hw - 0.6)
+    h = e + hw
+    az = float(P["az"])
+    is_111 = (P.get("orient", "111") != "001")
+    use_self = (P.get("hubMode", "self") != "full")
+    inv_s2, inv_s6, inv_s3 = math.sqrt(0.5), 1.0 / math.sqrt(6.0), 1.0 / math.sqrt(3.0)
+    z_period = (2.0 * L * az * inv_s3) if is_111 else (2.0 * L * az)
+    shift_mm = float(P.get("shiftZ", 0.0)) * 0.01 * z_period
+
+    gt = gp_GTrsf()
+    if is_111:
+        gt.SetVectorialPart(gp_Mat(
+            inv_s2, -inv_s2, 0.0,
+            inv_s6, inv_s6, -2.0 * inv_s6,
+            az * inv_s3, az * inv_s3, az * inv_s3,
+        ))
+    else:
+        gt.SetVectorialPart(gp_Mat(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, az))
+    gt.SetTranslationPart(gp_XYZ(0.0, 0.0, Z_LAT0 + shift_mm))
+
+    def xform(shape):
+        return Shape.cast(BRepBuilderAPI_GTransform(shape.wrapped, gt, True).Shape())
+
+    def make_box(cx, cy, cz, dx, dy, dz):
+        return Solid.make_box(dx, dy, dz, Plane(origin=(cx - 0.5 * dx, cy - 0.5 * dy, cz - 0.5 * dz)))
+
+    hL = 0.5 * L
+    arm_len = hL + h
+    arm_c = 0.5 * (hL - h)
+    pad = L * 1.1
+    ci_vals, cj_vals, ck_vals = [], [], []
+    for x in (-20.0 - pad, 20.0 + pad):
+        for y in (-20.0 - pad, 20.0 + pad):
+            for z in (Z_LAT0 - pad, Z_LAT0 + BOX + pad):
+                zu = ((z - Z_LAT0) - shift_mm) / az
+                if is_111:
+                    ci_vals.append((x * inv_s2 + y * inv_s6 + zu * inv_s3) / L)
+                    cj_vals.append((-x * inv_s2 + y * inv_s6 + zu * inv_s3) / L)
+                    ck_vals.append((-2.0 * y * inv_s6 + zu * inv_s3) / L)
+                else:
+                    ci_vals.append(x / L); cj_vals.append(y / L); ck_vals.append(zu / L)
+    solids = []
+    for ni in range(math.floor(min(ci_vals)) - 1, math.ceil(max(ci_vals)) + 2):
+        for nj in range(math.floor(min(cj_vals)) - 1, math.ceil(max(cj_vals)) + 2):
+            for nk in range(math.floor(min(ck_vals)) - 1, math.ceil(max(ck_vals)) + 2):
+                ox, oy, oz = ni * L, nj * L, nk * L
+                sx = 1.0 if (ni & 1) == 0 else -1.0
+                sy = 1.0 if (nj & 1) == 0 else -1.0
+                sz = 1.0 if (nk & 1) == 0 else -1.0
+                if is_111 and use_self and sx == sy and sy == sz:
+                    parts = [
+                        make_box(ox + e, oy + e, oz, w, w, 2.0 * h),
+                        make_box(ox, oy + e, oz + e, 2.0 * h, w, w),
+                        make_box(ox + e, oy, oz + e, w, 2.0 * h, w),
+                    ]
+                else:
+                    parts = [make_box(ox, oy, oz, 2.0 * h, 2.0 * h, 2.0 * h)]
+                parts.extend([
+                    make_box(ox + sx * arm_c, oy - sy * e, oz + sz * e, arm_len, w, w),
+                    make_box(ox - sx * arm_c, oy + sy * e, oz - sz * e, arm_len, w, w),
+                    make_box(ox + sx * e, oy + sy * arm_c, oz - sz * e, w, arm_len, w),
+                    make_box(ox - sx * e, oy - sy * arm_c, oz + sz * e, w, arm_len, w),
+                    make_box(ox - sx * e, oy + sy * e, oz + sz * arm_c, w, w, arm_len),
+                    make_box(ox + sx * e, oy - sy * e, oz - sz * arm_c, w, w, arm_len),
+                ])
+                for pt in parts:
+                    solids.append(xform(pt))
+    return clip_and_collect(solids)
+
+
+def main():
+    import sys
+    do_fuse = ("--fuse" in sys.argv)
+    clipped = build_atc_3d() if FAM == "atc_3d" else build_chiral_struts()
+    if BASEPLATE:
+        clipped.append(Solid.make_box(BOX, BOX, 4.0, Plane(origin=(-20.0, -20.0, 0.0))))
+    print(f"Built {len(clipped)} clipped B-Rep solids for {FAM}")
+    if do_fuse and len(clipped) > 1:
+        print("Running OpenCASCADE Boolean fuse (--fuse) — may take several minutes...")
+        try:
+            res = clipped[0].fuse(*clipped[1:])
+        except Exception as exc:
+            print(f"Multi-solid fuse fallback to Compound ({exc})")
+            res = Compound(children=clipped)
+    else:
+        res = Compound(children=clipped)
+    export_step(res, OUT_STEP)
+    bb = res.bounding_box()
+    print(f"Saved: {OUT_STEP}")
+    print(f"BBox: X[{bb.min.X:.2f}, {bb.max.X:.2f}] Y[{bb.min.Y:.2f}, {bb.max.Y:.2f}] Z[{bb.min.Z:.2f}, {bb.max.Z:.2f}]")
+
+
+if __name__ == "__main__":
+    main()
+`;
+  }
+
   // ====== Binary STL Export ======
   function downloadBinarySTL(meshData, filename) {
     const pos = meshData.rawPos, nrm = meshData.nrm, nT = meshData.triCount;
@@ -1503,7 +2387,7 @@
       ? "X,Y∈[−20,20], Z∈[4,44] + baseplate Z∈[0,4] mm"
       : "X,Y∈[−20,20], Z∈[0,40] mm";
 
-    if (fam === "tri_p" || fam === "ogd" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "l1") {
+    if (fam === "tri_p" || fam === "ogd" || fam === "tri_gyroid" || fam === "tri_fks" || fam === "iwp" || fam === "l1") {
       const halfT = 0.5 * p.thick;
       const skelLim = 0.5 - (p.thick - 1.0) * 1.4;
       const solidCond = p.mode === "sheet"
@@ -1535,6 +2419,21 @@
           `<code>‖(g_x, g_y, ${azW}·g_z)‖</code>, <code>${solidCond}</code> ` +
           `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>γ_z=${gzW}</code>, <code>k=${ks}</code>, <code>gothic=${g.toFixed(2)}</code>, <code>${dom}</code>).`;
       }
+      if (fam === "iwp") {
+        const ks = p.k.toFixed(2), g = p.gothic || 0, azW = (1 - 0.85 * g).toFixed(2);
+        const sCell = Lxy / 20.0;
+        const iwpCond = p.mode === "sheet"
+          ? `|sd| ≤ ${(0.5 * p.thick).toFixed(2)} mm (t=${p.thick.toFixed(1)} mm)`
+          : (p.mode === "skel_i"
+            ? `sd ≥ ${((4.0 - 1.15 * p.thick) * sCell).toFixed(2)} mm (labirynt I/BCC, t=${p.thick.toFixed(1)} mm)`
+            : `sd ≤ ${(-(3.2 - 0.80 * p.thick) * sCell).toFixed(2)} mm (labirynt WP, t=${p.thick.toFixed(1)} mm)`);
+        const oriTxt = p.orient !== "001"
+          ? `R_[111], k_x=${kx.toFixed(3)}`
+          : `[001], k_x=${kx.toFixed(3)}, k_z=${kz.toFixed(3)}`;
+        return `<code>2[C_${ks}(u)C_${ks}(v)+C_${ks}(v)C_${ks}(w)+C_${ks}(w)C_${ks}(u)] − [C_${ks}(2u)+C_${ks}(2v)+C_${ks}(2w)] = 0</code> ` +
+          `(<code>${oriTxt}</code>), <code>‖(g_x, g_y, ${azW}·g_z)‖</code>, <code>${iwpCond}</code> ` +
+          `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>k=${ks}</code>, <code>gothic=${g.toFixed(2)}</code>, <code>${dom}</code>).`;
+      }
       const Lz = Lxy * p.az;
       const wz = p.wz.toFixed(2);
       const baseTxt = p.base === "struts" ? "pręty 1D" : "węzły 0D";
@@ -1545,8 +2444,45 @@
         `(<code>n=${nc}×${nc}</code>, <code>L_xy=${Lxy.toFixed(2)} mm</code>, <code>L_z=${Lz.toFixed(2)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>w_z=${wz}</code>, <code>${dom}</code>).`;
     }
 
+    if (fam === "atc_3d") {
+      const L = atcPitch(nc);
+      const hw = 0.5 * p.w;
+      const e = Math.min(p.ePct * 0.01 * L, 0.5 * L - hw - 0.6);
+      const a = 2.0 * (e + hw);
+      const is111 = (p.orient !== "001");
+      const zPeriod = is111 ? (2.0 * L * p.az / Math.sqrt(3.0)) : (2.0 * L * p.az);
+      const shiftMm = ((p.shiftZ || 0) * 0.01) * zPeriod;
+      const angEdge = Math.atan(p.az * Math.SQRT1_2) * 180.0 / Math.PI;
+      const angFace = Math.atan(p.az * Math.SQRT2) * 180.0 / Math.PI;
+      const oriTxt = is111
+        ? `R_[111], ∠krawędzi=${angEdge.toFixed(1)}° / ∠ścian=${angFace.toFixed(1)}°`
+        : `[001] (ściany 0°/90°)`;
+      return `<code>(u_x,u_y,u_z)=(s_x l_x, s_y l_y, s_z l_z)</code>, <code>s_i=(−1)^{n_i}</code>; ` +
+        `<code>L=${L.toFixed(1)} mm</code>, <code>e=${e.toFixed(2)} mm (${p.ePct.toFixed(0)}%)</code>, ` +
+        `<code>a=${a.toFixed(2)} mm</code>, <code>w=${p.w.toFixed(1)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, ` +
+        `<code>fillet=${(p.fillet || 0).toFixed(1)} mm</code>, <code>shiftZ=${(p.shiftZ || 0).toFixed(0)}% (${shiftMm.toFixed(1)} mm)</code>, ` +
+        `<code>węzły=${p.hubMode === "full" ? "pełne" : "samonośne"}</code>; <code>${oriTxt}</code>, <code>${dom}</code>.`;
+    }
+
     const isDiamond = p.profile === "diamond";
     const hw = p.w, hh = p.h;
+    const halfR = 0.5 * (hw + hh);
+    const profEq = isDiamond
+      ? `|a|/${hw.toFixed(1)} + |b|/${hh.toFixed(1)} ≤ 1 (r_nar=0.38 mm)`
+      : `r ≤ ${halfR.toFixed(2)} mm (w=${hw.toFixed(1)}, h=${hh.toFixed(1)})`;
+
+    if (fam === "anti_chiral_111") {
+      const L = antiChiralPitch(nc);
+      const bowMm = p.bow * 0.01 * L;
+      const dz = L * p.az / Math.sqrt(3.0);
+      const dxy = L * Math.sqrt(2.0 / 3.0);
+      const angMin = Math.atan2(dz, Math.hypot(dxy, Math.PI * bowMm)) * 180.0 / Math.PI;
+      const angMax = Math.atan2(dz, dxy) * 180.0 / Math.PI;
+      return `<code>p(u) = c_0 + u·(c_1−c_0) + (−1)^(i+j+k)·${bowMm.toFixed(2)}·sin(πu)·o_⊥</code>, <code>u∈[0,1]</code>, <code>o_⊥,z = 0</code> ` +
+        `(<code>bow=${p.bow.toFixed(0)}%</code>, <code>L=${L.toFixed(1)} mm</code>, <code>α_z=${p.az.toFixed(2)}</code>, <code>∠=${angMin.toFixed(1)}°–${angMax.toFixed(1)}°</code>); ` +
+        `przekrój <code>${profEq}</code>, <code>smin(d_1, d_2, ${p.smin.toFixed(2)} mm)</code>, <code>${dom}</code>.`;
+    }
+
     const invW = 1 / hw, invH = 1 / hh;
     const normD = Math.hypot(invW, invH);
     const cornerR = isDiamond ? 0.38 : 0.0;
@@ -1567,10 +2503,6 @@
     const pitch = spanXY / nc;
     const cellZ = pitch * p.az;
     const kBlend = fam === "chiral_x" ? p.smin : Math.min(0.35 * hw, 0.05 * pitch);
-    const halfR = 0.5 * (hw + hh);
-    const profEq = isDiamond
-      ? `|a|/${hw.toFixed(1)} + |b|/${hh.toFixed(1)} ≤ 1 (r_nar=0.38 mm)`
-      : `r ≤ ${halfR.toFixed(2)} mm (w=${hw.toFixed(1)}, h=${hh.toFixed(1)})`;
 
     if (fam === "chiral_x") {
       const swirlMm = (p.swirl * 0.01 * pitch).toFixed(2);
@@ -1586,7 +2518,7 @@
 
   // Only execute WebGL UI when running in a browser
   if (typeof document === "undefined") {
-    globalThis.__STUDIO_TEST__ = { buildFieldAndMesh, FAMILIES, formatLiveFormula };
+    globalThis.__STUDIO_TEST__ = { buildFieldAndMesh, FAMILIES, formatLiveFormula, smoothMeshTaubin, generateBrepStepScript };
     return;
   }
 
@@ -1769,16 +2701,14 @@
     document.getElementById("zcut-val").textContent = `${Math.round(zCutFrac*100)}% (${zR.toFixed(1)} mm)`;
   }
 
-  document.querySelectorAll(".fam-btn").forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(".fam-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      curFam = btn.dataset.fam;
-      params = getFamilyDefaults(curFam);
-      renderControls();
-      rebuild();
-    };
-  });
+  const famSelect = document.getElementById("fam-select");
+  famSelect.value = curFam;
+  famSelect.onchange = () => {
+    curFam = famSelect.value;
+    params = getFamilyDefaults(curFam);
+    renderControls();
+    rebuild();
+  };
 
   document.getElementById("res-fast").onclick = () => {
     gridN = 48; document.getElementById("res-fast").classList.add("active");
@@ -1792,13 +2722,71 @@
     useBaseplate = !useBaseplate;
     e.target.classList.toggle("active", useBaseplate);
     e.target.textContent = `Baseplate 4 mm: ${useBaseplate ? "WŁ" : "WYŁ"}`;
-    document.getElementById("btn-export-stl").textContent = `⬇ Pobierz STL (${useBaseplate ? "40×40×44" : "40×40×40"})`;
+    document.getElementById("btn-export-stl").textContent = `⬇ Pobierz… (${useBaseplate ? "40×40×44" : "40×40×40"})`;
     updateDescFormula();
     rebuild();
   };
-  document.getElementById("btn-export-stl").onclick = () => {
-    if (!meshData) return;
-    downloadBinarySTL(meshData, `${curFam}_${useBaseplate ? "40x40x44_bp4mm" : "40x40x40"}.stl`);
+
+  // ---- Export Modal (Czysty STL 128³ / Wygładzony STL 128³ Taubin / B-Rep STEP .py) ----
+  const expModal = document.getElementById("export-modal");
+  const expStatus = document.getElementById("export-status");
+  const expBtnRaw = document.getElementById("exp-stl-raw");
+  const expBtnSmooth = document.getElementById("exp-stl-smooth");
+  const expBtnStep = document.getElementById("exp-brep-step");
+  const expBrepDesc = document.getElementById("exp-brep-desc");
+  const setExportBusy = busy => {
+    expBtnRaw.disabled = busy;
+    expBtnSmooth.disabled = busy;
+    expBtnStep.disabled = busy || !BREP_FAMS.has(curFam);
+  };
+  const openExportModal = () => {
+    const dimsTxt = useBaseplate ? "40×40×44" : "40×40×40";
+    document.getElementById("export-modal-title").textContent = `Eksport: ${FAMILIES[curFam].desc.title} (${dimsTxt} mm)`;
+    const canBrep = BREP_FAMS.has(curFam);
+    expBtnStep.disabled = !canBrep;
+    expBrepDesc.textContent = canBrep
+      ? "Pobiera gotowy skrypt Python (build123d / OpenCASCADE) z aktualnymi parametrami do wygenerowania gładkiego pliku .step."
+      : "Niedostępne dla struktur TPMS / Voronoi (pola niejawne nie mają prostego B-Rep NURBS) — użyj STL 128³.";
+    expStatus.textContent = "Wybierz format eksportu (podgląd 3D nie zmienia rozdzielczości).";
+    expModal.classList.add("open");
+  };
+  const closeExportModal = () => expModal.classList.remove("open");
+  document.getElementById("btn-export-stl").onclick = openExportModal;
+  document.getElementById("export-modal-close").onclick = closeExportModal;
+  expModal.addEventListener("click", e => { if (e.target === expModal) closeExportModal(); });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && expModal.classList.contains("open")) closeExportModal(); });
+
+  const runStlExport = smooth => {
+    setExportBusy(true);
+    expStatus.textContent = smooth
+      ? "Generuję wygładzony STL 128³ + Taubin (3 iteracje)…"
+      : "Generuję czysty STL 128³ (dx = 0.32 mm)…";
+    setTimeout(() => {
+      try {
+        const t0 = performance.now();
+        let expData = buildFieldAndMesh(curFam, params, 128, useBaseplate, true);
+        if (smooth) expData = smoothMeshTaubin(expData, useBaseplate, 3);
+        const dimsTag = useBaseplate ? "40x40x44_bp4mm" : "40x40x40";
+        const fname = `${curFam}_${dimsTag}_128${smooth ? "_smooth" : ""}.stl`;
+        downloadBinarySTL(expData, fname);
+        const mb = ((84 + expData.triCount * 50) / (1024 * 1024)).toFixed(1);
+        const ms = Math.round(performance.now() - t0);
+        expStatus.textContent = `Gotowe: ${fname} · ${expData.triCount.toLocaleString("pl-PL")} trójkątów · ${mb} MB · ${ms} ms`;
+      } catch (err) {
+        expStatus.textContent = `Błąd eksportu: ${err && err.message ? err.message : err}`;
+      } finally {
+        setExportBusy(false);
+      }
+    }, 30);
+  };
+  expBtnRaw.onclick = () => runStlExport(false);
+  expBtnSmooth.onclick = () => runStlExport(true);
+  expBtnStep.onclick = () => {
+    if (!BREP_FAMS.has(curFam)) return;
+    const dimsTag = useBaseplate ? "40x40x44_bp4mm" : "40x40x40";
+    const fname = `export_${curFam}_${dimsTag}_brep.py`;
+    downloadTextFile(generateBrepStepScript(curFam, params, useBaseplate), fname);
+    expStatus.textContent = "Pobrano skrypt Build123d (.py) — uruchom w Pythonie (venv z build123d), aby wygenerować B-Rep .step";
   };
   document.getElementById("mode-angle").onclick = () => {
     colorMode = 0; document.getElementById("mode-angle").classList.add("active");
@@ -1961,7 +2949,7 @@
     const sidebar = document.getElementById("sidebar");
     const resizer = document.getElementById("sidebar-resizer");
     const STORAGE_KEY = "tpms_sidebar_w";
-    const DEFAULT_W = 480;
+    const DEFAULT_W = 510;
     const clampW = w => {
       const maxW = Math.min(760, Math.floor(window.innerWidth * 0.62));
       return Math.max(340, Math.min(maxW, Math.round(w)));
