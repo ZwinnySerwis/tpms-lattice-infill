@@ -446,13 +446,135 @@
     min-height: 31px;
     line-height: 1.35;
   }
+  /* ---- FEA von Mises Overlay HUD (lives inside <main>, zero sidebar bloat) ---- */
+  #fea-hud {
+    position: absolute;
+    top: 48px;
+    left: 16px;
+    width: 318px;
+    background: rgba(13, 17, 23, 0.88);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    z-index: 10;
+  }
+  #fea-hud.open { display: flex; }
+  .fea-hud-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .fea-hud-badge {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--green);
+    background: rgba(63, 185, 80, 0.14);
+    border: 1px solid rgba(63, 185, 80, 0.35);
+    border-radius: 4px;
+    padding: 1px 5px;
+    text-transform: none;
+  }
+  .fea-warn {
+    display: none;
+    font-size: 10px;
+    color: #e3b341;
+    background: rgba(210, 153, 34, 0.14);
+    border: 1px solid rgba(210, 153, 34, 0.4);
+    border-radius: 5px;
+    padding: 4px 7px;
+    line-height: 1.25;
+  }
+  .fea-warn.show { display: block; }
+  .fea-cbar {
+    height: 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: linear-gradient(90deg, #30123b 0%, #4145ab 14%, #2c91e1 28%, #1bd0d5 42%, #47f884 56%, #a4fc3c 70%, #f1ca3a 80%, #fb7e21 90%, #d23105 96%, #7a0403 100%);
+  }
+  .fea-cbar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .fea-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 6px;
+  }
+  .fea-m {
+    background: rgba(22, 27, 34, 0.85);
+    border: 1px solid rgba(48, 54, 61, 0.85);
+    border-radius: 5px;
+    padding: 4px 7px;
+  }
+  .fea-m .k { display: block; font-size: 9px; color: var(--muted); line-height: 1.15; }
+  .fea-m .v { font-size: 11.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .fea-rank-card {
+    width: 940px;
+    max-width: 95vw;
+    max-height: 88vh;
+    overflow: hidden;
+  }
+  .fea-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #0d1117;
+  }
+  .fea-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fea-table th, .fea-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(48, 54, 61, 0.65);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .fea-table th:first-child, .fea-table td:first-child,
+  .fea-table th:nth-child(2), .fea-table td:nth-child(2) { text-align: left; }
+  .fea-table th {
+    position: sticky;
+    top: 0;
+    background: #161b22;
+    color: #c9d1d9;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .fea-table th:hover { color: var(--blue); }
+  .fea-table th.sort-active { color: var(--green); }
+  .fea-table tbody tr { cursor: pointer; transition: background 0.1s; }
+  .fea-table tbody tr:hover { background: rgba(88, 166, 255, 0.12); }
+  .fea-table tbody tr.active-fam { background: rgba(63, 185, 80, 0.15); }
+  .fea-btn {
+    background: #1f3326;
+    border: 1px solid #2ea043;
+    color: #7ee787;
+  }
+  .fea-btn:hover { border-color: #3fb950; color: #fff; }
+  .fea-btn.active { background: #238636; border-color: #3fb950; color: #fff; }
 </style>
 </head>
 <body>
 <aside id="sidebar">
   <div class="aside-header">
     <h1>Parametryczne Studio 3D</h1>
-    <div class="subtitle">v1.0.1</div>
+    <div class="subtitle">v1.1.0 · FEA</div>
   </div>
 
   <div>
@@ -509,8 +631,9 @@
       <div class="ctrl-card">
         <div class="section-label">Kolorowanie</div>
         <div class="btn-row">
-          <button class="ctrl-btn active" id="mode-angle">Mapa kątów</button>
-          <button class="ctrl-btn" id="mode-shade">Cieniowanie 3D</button>
+          <button class="ctrl-btn active" id="mode-angle">Kąty</button>
+          <button class="ctrl-btn" id="mode-shade">3D</button>
+          <button class="ctrl-btn fea-btn" id="mode-fea" title="Prawdziwe wyniki CalculiX 2.24 (PETG, ściskanie X/Y/Z 1%)">FEA</button>
         </div>
       </div>
       <div class="ctrl-card">
@@ -535,8 +658,9 @@
         <input type="range" id="zcut" min="5" max="100" value="100" step="1" />
       </div>
       <div class="btn-row">
-        <button class="ctrl-btn" id="btn-baseplate">Baseplate 4 mm: WYŁ</button>
-        <button class="dl-btn" id="btn-export-stl" style="flex:1">⬇ Pobierz… (40×40×40)</button>
+        <button class="ctrl-btn" id="btn-baseplate" style="flex:1.1">Baseplate 4 mm: WYŁ</button>
+        <button class="ctrl-btn fea-btn" id="btn-fea-rank" style="flex:0.85" title="Porównanie FEA wszystkich 13 struktur (X/Y/Z)">Ranking FEA</button>
+        <button class="dl-btn" id="btn-export-stl" style="flex:1.05">⬇ Pobierz… (40×40×40)</button>
       </div>
     </div>
   </div>
@@ -547,6 +671,32 @@
 <main>
   <canvas id="gl"></canvas>
   <div id="status-pill">Gotowe</div>
+  <div id="fea-hud">
+    <div class="fea-hud-title">
+      <span>FEA von Mises · PETG 1%</span>
+      <span class="fea-hud-badge" id="fea-elem-badge">CalculiX 2.24</span>
+    </div>
+    <div class="fea-warn" id="fea-param-warn">Parametry zmienione względem domyślnych — podgląd FEA pokazuje zapisaną symulację dla ustawień domyślnych.</div>
+    <div class="btn-row">
+      <button type="button" class="ctrl-btn" id="fea-ax-x">Ścisk. X</button>
+      <button type="button" class="ctrl-btn" id="fea-ax-y">Ścisk. Y</button>
+      <button type="button" class="ctrl-btn active" id="fea-ax-z">Ścisk. Z</button>
+    </div>
+    <div class="slider-row">
+      <label><span>Skala deformacji</span><b id="fea-deform-val">5×</b></label>
+      <input type="range" id="fea-deform" min="0" max="15" step="0.5" value="5" />
+    </div>
+    <div>
+      <div class="fea-cbar"></div>
+      <div class="fea-cbar-labels">
+        <span>0 MPa</span>
+        <span id="fea-cbar-mid">—</span>
+        <span id="fea-cbar-max">— MPa</span>
+      </div>
+    </div>
+    <div class="fea-metrics" id="fea-metrics-grid"></div>
+    <button type="button" class="ctrl-btn fea-btn" id="btn-fea-rank-hud">Tabela porównawcza 13 struktur…</button>
+  </div>
   <div id="viewcube-wrap">
     <canvas id="viewcube" width="280" height="280"></canvas>
     <div id="viewcube-label">Kliknij ścianę / krawędź / róg</div>
@@ -578,6 +728,46 @@
   </div>
 </div>
 
+<div id="fea-ranking-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fea-rank-title">
+  <div class="modal-card fea-rank-card">
+    <div class="modal-head">
+      <h2 id="fea-rank-title">Ranking FEA (13 struktur × X/Y/Z — CalculiX 2.24, PETG E=2100 MPa, ν=0.38, σ_y=48 MPa)</h2>
+      <button type="button" class="modal-close" id="fea-rank-close" title="Zamknij">×</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div class="btn-row" style="width:280px">
+        <button type="button" class="ctrl-btn active" data-rf="avg">Śr. XYZ</button>
+        <button type="button" class="ctrl-btn" data-rf="x">Oś X</button>
+        <button type="button" class="ctrl-btn" data-rf="y">Oś Y</button>
+        <button type="button" class="ctrl-btn" data-rf="z">Oś Z</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted)">Kliknij nagłówek kolumny, aby sortować · Kliknij wiersz, aby otworzyć mapę 3D von Mises</div>
+    </div>
+    <div class="fea-table-wrap">
+      <table class="fea-table" id="fea-rank-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-col="name">Struktura</th>
+            <th data-col="rho">ρ* FEA [%]</th>
+            <th data-col="ex">E*_X [MPa]</th>
+            <th data-col="ey">E*_Y [MPa]</th>
+            <th data-col="ez">E*_Z [MPa]</th>
+            <th data-col="aniso">E*_Z/E*_XY</th>
+            <th data-col="vm99">σ_p99 [MPa]</th>
+            <th data-col="unif">σ_p99/σ_mean</th>
+            <th data-col="epsy">ε_y [%]</th>
+            <th data-col="uel">U_el [kJ/m³]</th>
+            <th data-col="uspec" class="sort-active">U_el/ρ* [kJ/m³]</th>
+          </tr>
+        </thead>
+        <tbody id="fea-rank-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="fea_results.js"></script>
 <script>
 (() => {
   // ====== Pure-JS Kuhn Marching Tetrahedra Engine ======
@@ -2023,6 +2213,16 @@
     }
     let relDens = totCnt > 0 ? (100 * inCnt / totCnt) : 0;
 
+    if (forExport === "field") {
+      return {
+        phi, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1,
+        x0, x1, y0, y1, z0, z1, zLat0,
+        relDens: +relDens.toFixed(2),
+        dims: [+(x1-x0).toFixed(1), +(y1-y0).toFixed(1), +(z1-z0).toFixed(1)],
+        ms: Math.round(performance.now() - t0)
+      };
+    }
+
     let mesh = sdGrid
       ? extractSheetIsosurface(sdGrid, 0.5 * p.thick, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1, x0, x1, y0, y1, z0, z1, zLat0, baseplate)
       : extractIsosurface(phi, nx, ny, nz, gx0, gx1, gy0, gy1, gz0, gz1);
@@ -2839,23 +3039,48 @@ if __name__ == "__main__":
   const vsSrc = `
     attribute vec3 aPos;
     attribute vec3 aNrm;
+    attribute float aStress;
+    attribute vec3 aDisp;
     uniform mat4 uMVP;
+    uniform float uDeformScale;
     varying vec3 vNrm;
     varying vec3 vWorldPos;
+    varying float vStress;
     void main() {
-      vWorldPos = aPos;
+      vec3 p = aPos + uDeformScale * aDisp;
+      vWorldPos = p;
       vNrm = aNrm;
-      gl_Position = uMVP * vec4(aPos, 1.0);
+      vStress = aStress;
+      gl_Position = uMVP * vec4(p, 1.0);
     }
   `;
   const fsSrc = `
     precision mediump float;
     varying vec3 vNrm;
     varying vec3 vWorldPos;
+    varying float vStress;
     uniform float uZCut;
     uniform float uBaseZ;
     uniform int uMode;
     uniform mat3 uViewRot;
+
+    vec3 turboColormap(float t) {
+      t = clamp(t, 0.0, 1.0);
+      const vec4 kRedVec4   = vec4(0.13572138, 4.61539260, -42.66032258, 132.13108234);
+      const vec4 kGreenVec4 = vec4(0.09140261, 2.19418839,   4.84296658, -14.18503333);
+      const vec4 kBlueVec4  = vec4(0.10667330, 12.64194608, -60.58204836, 110.36276771);
+      const vec2 kRedVec2   = vec2(-152.94239396, 59.28637943);
+      const vec2 kGreenVec2 = vec2(4.27729857, 2.82956604);
+      const vec2 kBlueVec2  = vec2(-89.90310912, 27.34824973);
+      vec4 v4 = vec4(1.0, t, t * t, t * t * t);
+      vec2 v2 = v4.zw * v4.z;
+      return clamp(vec3(
+        dot(v4, kRedVec4)   + dot(v2, kRedVec2),
+        dot(v4, kGreenVec4) + dot(v2, kGreenVec2),
+        dot(v4, kBlueVec4)  + dot(v2, kBlueVec2)
+      ), 0.0, 1.0);
+    }
+
     void main() {
       if (vWorldPos.z > uZCut) discard;
       vec3 n = normalize(vNrm);
@@ -2866,7 +3091,10 @@ if __name__ == "__main__":
       vec3 l2 = normalize(vec3(-0.6, -0.3, 0.4));
       float diff = 0.28 + 0.60 * max(dot(nv, l1), 0.0) + 0.24 * max(dot(nv, l2), 0.0);
       vec3 base;
-      if (vWorldPos.z < uBaseZ) {
+      if (uMode == 2) {
+        base = turboColormap(vStress);
+        diff = 0.36 + 0.56 * max(dot(nv, l1), 0.0) + 0.18 * max(dot(nv, l2), 0.0);
+      } else if (vWorldPos.z < uBaseZ) {
         base = vec3(0.42, 0.47, 0.54);
       } else if (uMode == 0) {
         if (beta < 45.0) base = vec3(0.95, 0.28, 0.26);
@@ -2891,23 +3119,130 @@ if __name__ == "__main__":
 
   const aPos = gl.getAttribLocation(prog, "aPos");
   const aNrm = gl.getAttribLocation(prog, "aNrm");
+  const aStress = gl.getAttribLocation(prog, "aStress");
+  const aDisp = gl.getAttribLocation(prog, "aDisp");
   const uMVP = gl.getUniformLocation(prog, "uMVP");
   const uViewRot = gl.getUniformLocation(prog, "uViewRot");
   const uZCut = gl.getUniformLocation(prog, "uZCut");
   const uBaseZ = gl.getUniformLocation(prog, "uBaseZ");
   const uMode = gl.getUniformLocation(prog, "uMode");
+  const uDeformScale = gl.getUniformLocation(prog, "uDeformScale");
   const posBuf = gl.createBuffer();
   const nrmBuf = gl.createBuffer();
+  const stressBuf = gl.createBuffer();
+  const dispBuf = gl.createBuffer();
   gl.enable(gl.DEPTH_TEST);
 
   let meshData = null;
   let colorMode = 0, isOrtho = true, zCutFrac = 1.0, descExpanded = false;
+  let feaAxis = "z", feaDeform = 5.0, feaMeshActive = false, feaTriCount = 0;
+  let feaZMin = -1.0, feaZMax = 1.0, feaRealZMin = 0.0, feaRealZMax = 40.0;
+  const feaDecodedCache = new Map();
   let yaw = -0.68, pitch = 0.42, dist = 3.1, panX = 0, panY = 0, anim = null;
 
-  function rebuild() {
-    const pill = document.getElementById("status-pill");
-    pill.textContent = "Przeliczam siatkę…";
-    meshData = buildFieldAndMesh(curFam, params, gridN, useBaseplate);
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function decodeFeaFamilyAxis(fam, ax) {
+    const cacheKey = `${fam}:${ax}`;
+    if (feaDecodedCache.has(cacheKey)) return feaDecodedCache.get(cacheKey);
+    const root = window.FEA_RESULTS;
+    if (!root || !root.families || !root.families[fam]) return null;
+    const f = root.families[fam];
+    const axData = f.axes[ax];
+    if (!axData) return null;
+
+    const vBytes = b64ToBytes(f.vB64);
+    const vq = new Int16Array(vBytes.buffer, vBytes.byteOffset, vBytes.byteLength / 2);
+    const tBytes = b64ToBytes(f.tB64);
+    const tris = f.idxType === "u16"
+      ? new Uint16Array(tBytes.buffer, tBytes.byteOffset, tBytes.byteLength / 2)
+      : new Uint32Array(tBytes.buffer, tBytes.byteOffset, tBytes.byteLength / 4);
+    const vmU8 = b64ToBytes(axData.vmB64);
+    const uBytes = b64ToBytes(axData.uB64);
+    const uI8 = new Int8Array(uBytes.buffer, uBytes.byteOffset, uBytes.byteLength);
+
+    const bmin = f.bboxMin, bmax = f.bboxMax;
+    const cx0 = 0.5 * (bmin[0] + bmax[0]);
+    const cy0 = 0.5 * (bmin[1] + bmax[1]);
+    const cz0 = 0.5 * (bmin[2] + bmax[2]);
+    const scale = Math.max(bmax[0] - bmin[0], bmax[1] - bmin[1], bmax[2] - bmin[2], 1e-6);
+    const invS = 2.0 / scale;
+
+    const nV = f.nV, nT = f.nT;
+    const verts = new Float32Array(nV * 3);
+    for (let i = 0; i < nV; i++) {
+      const o = i * 3;
+      verts[o]     = bmin[0] + (vq[o]     / 32767.0 * 0.5 + 0.5) * (bmax[0] - bmin[0]);
+      verts[o + 1] = bmin[1] + (vq[o + 1] / 32767.0 * 0.5 + 0.5) * (bmax[1] - bmin[1]);
+      verts[o + 2] = bmin[2] + (vq[o + 2] / 32767.0 * 0.5 + 0.5) * (bmax[2] - bmin[2]);
+    }
+
+    const pos = new Float32Array(nT * 9);
+    const nrm = new Float32Array(nT * 9);
+    const stress = new Float32Array(nT * 3);
+    const disp = new Float32Array(nT * 9);
+    const uMult = (axData.uScale / 127.0) * invS;
+
+    for (let t = 0; t < nT; t++) {
+      const i0 = tris[t * 3], i1 = tris[t * 3 + 1], i2 = tris[t * 3 + 2];
+      const v0x = verts[i0 * 3], v0y = verts[i0 * 3 + 1], v0z = verts[i0 * 3 + 2];
+      const v1x = verts[i1 * 3], v1y = verts[i1 * 3 + 1], v1z = verts[i1 * 3 + 2];
+      const v2x = verts[i2 * 3], v2y = verts[i2 * 3 + 1], v2z = verts[i2 * 3 + 2];
+      const ux = v1x - v0x, uy = v1y - v0y, uz = v1z - v0z;
+      const wx = v2x - v0x, wy = v2y - v0y, wz = v2z - v0z;
+      let nx_ = uy * wz - uz * wy, ny_ = uz * wx - ux * wz, nz_ = ux * wy - uy * wx;
+      const nl = Math.hypot(nx_, ny_, nz_) || 1.0;
+      nx_ /= nl; ny_ /= nl; nz_ /= nl;
+
+      const po = t * 9, so = t * 3;
+      const idxs = [i0, i1, i2];
+      for (let k = 0; k < 3; k++) {
+        const vi = idxs[k];
+        const vo = vi * 3;
+        pos[po + k * 3]     = (verts[vo]     - cx0) * invS;
+        pos[po + k * 3 + 1] = (verts[vo + 1] - cy0) * invS;
+        pos[po + k * 3 + 2] = (verts[vo + 2] - cz0) * invS;
+        nrm[po + k * 3]     = nx_;
+        nrm[po + k * 3 + 1] = ny_;
+        nrm[po + k * 3 + 2] = nz_;
+        stress[so + k]      = vmU8[vi] / 255.0;
+        disp[po + k * 3]     = uI8[vo]     * uMult;
+        disp[po + k * 3 + 1] = uI8[vo + 1] * uMult;
+        disp[po + k * 3 + 2] = uI8[vo + 2] * uMult;
+      }
+    }
+
+    const decoded = {
+      pos, nrm, stress, disp, triCount: nT,
+      zMin: (bmin[2] - cz0) * invS, zMax: (bmax[2] - cz0) * invS,
+      realZMin: bmin[2], realZMax: bmax[2],
+      vmScale: axData.vmScale,
+      metrics: axData.metrics,
+      meshMeta: f.mesh,
+      agg: f.aggregate,
+      defaults: f.defaults || {},
+    };
+    feaDecodedCache.set(cacheKey, decoded);
+    return decoded;
+  }
+
+  function isParamsAtFeaDefaults(fam, p, feaDefs) {
+    for (const k of Object.keys(feaDefs)) {
+      const a = p[k], b = feaDefs[k];
+      if (typeof b === "number") {
+        if (Math.abs((a ?? NaN) - b) > 1e-4) return false;
+      } else if (a !== b) return false;
+    }
+    return true;
+  }
+
+  function uploadSdfBuffers() {
+    if (!meshData) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
     gl.bufferData(gl.ARRAY_BUFFER, meshData.dispPos, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(aPos);
@@ -2918,8 +3253,82 @@ if __name__ == "__main__":
     gl.enableVertexAttribArray(aNrm);
     gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
 
+    gl.disableVertexAttribArray(aStress);
+    gl.vertexAttrib1f(aStress, 0.0);
+    gl.disableVertexAttribArray(aDisp);
+    gl.vertexAttrib3f(aDisp, 0.0, 0.0, 0.0);
+    feaMeshActive = false;
+  }
+
+  function uploadFeaView() {
+    const hud = document.getElementById("fea-hud");
+    if (colorMode !== 2) {
+      hud.classList.remove("open");
+      uploadSdfBuffers();
+      if (meshData) {
+        document.getElementById("status-pill").textContent = `${meshData.triCount.toLocaleString("pl-PL")} trójkątów · ${meshData.stats.ms} ms`;
+      }
+      updateCutLabel();
+      return;
+    }
+    const dec = decodeFeaFamilyAxis(curFam, feaAxis);
+    if (!dec) {
+      hud.classList.add("open");
+      document.getElementById("fea-elem-badge").textContent = "Brak danych FEA";
+      document.getElementById("fea-metrics-grid").innerHTML = `<div class="fea-m" style="grid-column:1/-1"><span class="k">Status</span><span class="v">Brak pliku fea_results.js</span></div>`;
+      uploadSdfBuffers();
+      return;
+    }
+    hud.classList.add("open");
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dec.pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dec.nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aNrm);
+    gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, stressBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dec.stress, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aStress);
+    gl.vertexAttribPointer(aStress, 1, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, dispBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, dec.disp, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aDisp);
+    gl.vertexAttribPointer(aDisp, 3, gl.FLOAT, false, 0, 0);
+
+    feaMeshActive = true;
+    feaTriCount = dec.triCount;
+    feaZMin = dec.zMin; feaZMax = dec.zMax;
+    feaRealZMin = dec.realZMin; feaRealZMax = dec.realZMax;
+
+    const m = dec.metrics;
+    document.getElementById("fea-elem-badge").textContent = `${dec.meshMeta.element_type} · ${dec.meshMeta.node_count.toLocaleString("pl-PL")} w.`;
+    document.getElementById("fea-cbar-mid").textContent = `${(dec.vmScale * 0.5).toFixed(1)} MPa`;
+    document.getElementById("fea-cbar-max").textContent = `${dec.vmScale.toFixed(1)} MPa`;
+    document.getElementById("fea-param-warn").classList.toggle("show", useBaseplate || !isParamsAtFeaDefaults(curFam, params, dec.defaults));
+    document.getElementById("fea-metrics-grid").innerHTML = `
+      <div class="fea-m"><span class="k">Moduł E* (${feaAxis.toUpperCase()})</span><span class="v">${m.E_eff_mpa.toFixed(2)} MPa</span></div>
+      <div class="fea-m"><span class="k">Siła F (@ 1%)</span><span class="v">${m.F_n.toFixed(1)} N</span></div>
+      <div class="fea-m"><span class="k">σ_p99 / σ_max</span><span class="v">${m.vm_p99_mpa.toFixed(1)} / ${m.vm_max_mpa.toFixed(1)}</span></div>
+      <div class="fea-m"><span class="k">Spiętrzenie p99/śr.</span><span class="v">${m.uniformity_ratio.toFixed(2)}×</span></div>
+      <div class="fea-m"><span class="k">Zakres spręż. ε_y</span><span class="v" style="color:var(--green)">${m.eps_yield_pct.toFixed(2)}%</span></div>
+      <div class="fea-m"><span class="k">U_el / U_el/ρ*</span><span class="v">${m.U_el_kj_m3.toFixed(1)} / ${m.U_el_spec_kj_m3.toFixed(1)}</span></div>
+      <div class="fea-m"><span class="k">Gęstość ρ* FEA</span><span class="v">${dec.meshMeta.rho_rel_pct.toFixed(1)}%</span></div>
+      <div class="fea-m"><span class="k">Anizo. E*_Z/E*_XY</span><span class="v">${dec.agg.aniso_z_xy.toFixed(2)}×</span></div>
+    `;
+    document.getElementById("status-pill").textContent = `FEA ${feaAxis.toUpperCase()} · ${dec.triCount.toLocaleString("pl-PL")} trójk. · eq=${m.eq_err.toExponential(0)}`;
+    updateCutLabel();
+  }
+
+  function rebuild() {
+    const pill = document.getElementById("status-pill");
+    pill.textContent = "Przeliczam siatkę…";
+    meshData = buildFieldAndMesh(curFam, params, gridN, useBaseplate);
     const st = meshData.stats;
-    pill.textContent = `${meshData.triCount.toLocaleString("pl-PL")} trójkątów · ${st.ms} ms`;
     document.getElementById("stats-grid").innerHTML = `
       <div class="stat"><span class="k">Gęstość wzgl.</span><span class="v">${st.relDens}%</span></div>
       <div class="stat"><span class="k">Wymiary [mm]</span><span class="v" style="font-size:11px">${meshData.dims.join("×")}</span></div>
@@ -2933,7 +3342,13 @@ if __name__ == "__main__":
       <div class="seg-green" style="width:${st.mid}%"></div>
       <div class="seg-blue" style="width:${st.hi}%"></div>
     `;
-    updateCutLabel();
+    if (colorMode === 2) {
+      uploadFeaView();
+    } else {
+      uploadSdfBuffers();
+      pill.textContent = `${meshData.triCount.toLocaleString("pl-PL")} trójkątów · ${st.ms} ms`;
+      updateCutLabel();
+    }
   }
 
   let rebuildTimer = null;
@@ -3005,6 +3420,11 @@ if __name__ == "__main__":
   }
 
   function updateCutLabel() {
+    if (colorMode === 2 && feaMeshActive) {
+      const zR = feaRealZMin + zCutFrac * (feaRealZMax - feaRealZMin);
+      document.getElementById("zcut-val").textContent = `${Math.round(zCutFrac*100)}% (${zR.toFixed(1)} mm)`;
+      return;
+    }
     if (!meshData) return;
     const zR = meshData.realZMin + zCutFrac * (meshData.realZMax - meshData.realZMin);
     document.getElementById("zcut-val").textContent = `${Math.round(zCutFrac*100)}% (${zR.toFixed(1)} mm)`;
@@ -3097,14 +3517,125 @@ if __name__ == "__main__":
     downloadTextFile(generateBrepStepScript(curFam, params, useBaseplate), fname);
     expStatus.textContent = "Pobrano skrypt Build123d (.py) — uruchom w Pythonie (venv z build123d), aby wygenerować B-Rep .step";
   };
-  document.getElementById("mode-angle").onclick = () => {
-    colorMode = 0; document.getElementById("mode-angle").classList.add("active");
-    document.getElementById("mode-shade").classList.remove("active");
+  const setColorModeUI = m => {
+    colorMode = m;
+    document.getElementById("mode-angle").classList.toggle("active", m === 0);
+    document.getElementById("mode-shade").classList.toggle("active", m === 1);
+    document.getElementById("mode-fea").classList.toggle("active", m === 2);
+    uploadFeaView();
   };
-  document.getElementById("mode-shade").onclick = () => {
-    colorMode = 1; document.getElementById("mode-shade").classList.add("active");
-    document.getElementById("mode-angle").classList.remove("active");
+  document.getElementById("mode-angle").onclick = () => setColorModeUI(0);
+  document.getElementById("mode-shade").onclick = () => setColorModeUI(1);
+  document.getElementById("mode-fea").onclick = () => setColorModeUI(2);
+
+  // ---- FEA Axis / Deform / Ranking Modal ----
+  const setFeaAxis = ax => {
+    feaAxis = ax;
+    ["x", "y", "z"].forEach(a => document.getElementById(`fea-ax-${a}`).classList.toggle("active", a === ax));
+    if (colorMode === 2) uploadFeaView();
   };
+  document.getElementById("fea-ax-x").onclick = () => setFeaAxis("x");
+  document.getElementById("fea-ax-y").onclick = () => setFeaAxis("y");
+  document.getElementById("fea-ax-z").onclick = () => setFeaAxis("z");
+  document.getElementById("fea-deform").oninput = e => {
+    feaDeform = parseFloat(e.target.value);
+    document.getElementById("fea-deform-val").textContent = `${feaDeform.toFixed(feaDeform % 1 ? 1 : 0)}×`;
+  };
+
+  const rankModal = document.getElementById("fea-ranking-modal");
+  let rankAxisFilter = "avg", rankSortCol = "uspec", rankSortDesc = true;
+  const renderFeaRanking = () => {
+    const tbody = document.getElementById("fea-rank-tbody");
+    const root = window.FEA_RESULTS;
+    if (!root || !root.families) {
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--muted)">Brak danych window.FEA_RESULTS (fea_results.js).</td></tr>`;
+      return;
+    }
+    const rows = Object.keys(root.families).map(key => {
+      const f = root.families[key];
+      const ax = f.axes, ag = f.aggregate;
+      const rho = f.mesh.rho_rel_pct;
+      const name = FAMILIES[key] ? FAMILIES[key].desc.title : key;
+      let vm99, unif, epsy, uel, uspec;
+      if (rankAxisFilter === "avg") {
+        vm99 = (ax.x.vm_p99_mpa + ax.y.vm_p99_mpa + ax.z.vm_p99_mpa) / 3;
+        unif = ag.uniformity_mean_xyz;
+        epsy = (ax.x.eps_yield_pct + ax.y.eps_yield_pct + ax.z.eps_yield_pct) / 3;
+        uel = ag.U_el_mean_xyz_kj_m3;
+        uspec = ag.U_el_spec_mean_xyz_kj_m3;
+      } else {
+        const m = ax[rankAxisFilter];
+        vm99 = m.vm_p99_mpa; unif = m.uniformity_ratio; epsy = m.eps_yield_pct;
+        uel = m.U_el_kj_m3; uspec = m.U_el_spec_kj_m3;
+      }
+      return {
+        key, name, rho,
+        ex: ax.x.E_eff_mpa, ey: ax.y.E_eff_mpa, ez: ax.z.E_eff_mpa,
+        aniso: ag.aniso_z_xy, vm99, unif, epsy, uel, uspec,
+      };
+    });
+    rows.sort((a, b) => {
+      const va = a[rankSortCol], vb = b[rankSortCol];
+      if (typeof va === "string") return rankSortDesc ? vb.localeCompare(va) : va.localeCompare(vb);
+      return rankSortDesc ? (vb - va) : (va - vb);
+    });
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr data-fam="${r.key}" class="${r.key === curFam ? "active-fam" : ""}">
+        <td>${i + 1}</td>
+        <td><b>${r.name}</b></td>
+        <td>${r.rho.toFixed(1)}%</td>
+        <td>${r.ex.toFixed(1)}</td>
+        <td>${r.ey.toFixed(1)}</td>
+        <td>${r.ez.toFixed(1)}</td>
+        <td>${r.aniso.toFixed(2)}×</td>
+        <td>${r.vm99.toFixed(1)}</td>
+        <td style="color:${r.unif<2.8?'#3fb950':(r.unif<4.2?'#e3b341':'#f85149')}">${r.unif.toFixed(2)}×</td>
+        <td style="color:${r.epsy>=4.0?'#3fb950':'#e6edf3'}">${r.epsy.toFixed(2)}%</td>
+        <td>${r.uel.toFixed(1)}</td>
+        <td><b style="color:var(--green)">${r.uspec.toFixed(1)}</b></td>
+      </tr>
+    `).join("");
+    tbody.querySelectorAll("tr[data-fam]").forEach(tr => {
+      tr.onclick = () => {
+        const famKey = tr.getAttribute("data-fam");
+        curFam = famKey;
+        famSelect.value = famKey;
+        params = getFamilyDefaults(curFam);
+        if (rankAxisFilter !== "avg") setFeaAxis(rankAxisFilter);
+        renderControls();
+        colorMode = 2;
+        document.getElementById("mode-angle").classList.remove("active");
+        document.getElementById("mode-shade").classList.remove("active");
+        document.getElementById("mode-fea").classList.add("active");
+        rebuild();
+        rankModal.classList.remove("open");
+      };
+    });
+    document.querySelectorAll("#fea-rank-table th[data-col]").forEach(th => {
+      th.classList.toggle("sort-active", th.getAttribute("data-col") === rankSortCol);
+    });
+  };
+  const openRankModal = () => { renderFeaRanking(); rankModal.classList.add("open"); };
+  document.getElementById("btn-fea-rank").onclick = openRankModal;
+  document.getElementById("btn-fea-rank-hud").onclick = openRankModal;
+  document.getElementById("fea-rank-close").onclick = () => rankModal.classList.remove("open");
+  rankModal.addEventListener("click", e => { if (e.target === rankModal) rankModal.classList.remove("open"); });
+  document.querySelectorAll("#fea-ranking-modal [data-rf]").forEach(btn => {
+    btn.onclick = () => {
+      rankAxisFilter = btn.getAttribute("data-rf");
+      document.querySelectorAll("#fea-ranking-modal [data-rf]").forEach(b => b.classList.toggle("active", b === btn));
+      renderFeaRanking();
+    };
+  });
+  document.querySelectorAll("#fea-rank-table th[data-col]").forEach(th => {
+    th.onclick = () => {
+      const col = th.getAttribute("data-col");
+      if (rankSortCol === col) rankSortDesc = !rankSortDesc;
+      else { rankSortCol = col; rankSortDesc = col !== "name" && col !== "unif"; }
+      renderFeaRanking();
+    };
+  });
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && rankModal.classList.contains("open")) rankModal.classList.remove("open"); });
   document.getElementById("proj-persp").onclick = () => {
     isOrtho = false; document.getElementById("proj-persp").classList.add("active");
     document.getElementById("proj-ortho").classList.remove("active");
@@ -3239,16 +3770,20 @@ if __name__ == "__main__":
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     gl.viewport(0,0,w,h); gl.clearColor(0.055,0.070,0.095,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const R=getRotRows(yaw,pitch); drawVC(R);
-    if(meshData && meshData.triCount>0){
+    const activeTriCount = (colorMode === 2 && feaMeshActive) ? feaTriCount : (meshData ? meshData.triCount : 0);
+    if(activeTriCount > 0){
       const asp=w/Math.max(h,1), fov=Math.PI/4.2;
       const P=isOrtho?mat4Ortho(dist*Math.tan(fov/2)*asp,dist*Math.tan(fov/2),-12,24):mat4Persp(fov,asp,0.1,30);
       const MV=new Float32Array([R[0],R[3],R[6],0, R[1],R[4],R[7],0, R[2],R[5],R[8],0, panX,panY,-dist,1]);
       gl.uniformMatrix4fv(uMVP,false,mat4Mul(P,MV));
       gl.uniformMatrix3fv(uViewRot,false,new Float32Array([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]));
-      gl.uniform1f(uZCut, meshData.zMin + zCutFrac*(meshData.zMax-meshData.zMin) + 0.001);
-      gl.uniform1f(uBaseZ, meshData.baseNormZ);
+      const z0_ = (colorMode === 2 && feaMeshActive) ? feaZMin : meshData.zMin;
+      const z1_ = (colorMode === 2 && feaMeshActive) ? feaZMax : meshData.zMax;
+      gl.uniform1f(uZCut, z0_ + zCutFrac*(z1_-z0_) + 0.001);
+      gl.uniform1f(uBaseZ, (colorMode === 2 && feaMeshActive) ? -2.0 : meshData.baseNormZ);
       gl.uniform1i(uMode, colorMode);
-      gl.drawArrays(gl.TRIANGLES,0,meshData.triCount*3);
+      gl.uniform1f(uDeformScale, (colorMode === 2 && feaMeshActive) ? feaDeform : 0.0);
+      gl.drawArrays(gl.TRIANGLES,0,activeTriCount*3);
     }
     requestAnimationFrame(render);
   }

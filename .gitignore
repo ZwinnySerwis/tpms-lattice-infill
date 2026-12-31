@@ -19,3 +19,13 @@ Thumbs.db
 output/**/*.stl
 output/**/*.step
 output/**/*.3mf
+output/fea/**/*.msh
+output/fea/**/*.geo
+output/fea/**/*.inp
+output/fea/**/*.frd
+output/fea/**/*.dat
+output/fea/**/*.sta
+output/fea/**/*.cvg
+output/fea/**/*.12d
+output/fea/**/*.npz
+output/fea/**/*.bin
