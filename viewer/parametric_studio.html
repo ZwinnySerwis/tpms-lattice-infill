@@ -452,7 +452,7 @@
 <aside id="sidebar">
   <div class="aside-header">
     <h1>Parametryczne Studio 3D</h1>
-    <div class="subtitle">100% offline · live + STL</div>
+    <div class="subtitle">v1.0.0</div>
   </div>
 
   <div>
@@ -460,7 +460,7 @@
     <select id="fam-select" class="fam-select" aria-label="Rodzina struktury">
       <optgroup label="Główne struktury">
         <option value="tri_p" selected>Schwarz-P Faceted (Tri-P) — TPMS · Sheet / Skeletal</option>
-        <option value="ogd">Schwarz-D Faceted (Diagonal) — TPMS · Sheet / Skeletal</option>
+        <option value="ogd">Schwarz-D Faceted (Diamond) — TPMS · Sheet / Skeletal</option>
         <option value="l1">Diamond Voronoi (D1/D2) — Dual-Network Skeletal</option>
         <option value="chiral_woven">Chiral Woven Lattice — Non-Intersecting Arcs</option>
         <option value="chiral_x">Chiral X-Lattice — Central-Node S-Struts</option>
@@ -900,7 +900,7 @@
     },
     ogd: {
       desc: {
-        title: "Schwarz-D Faceted (Diagonal TPMS)",
+        title: "Schwarz-D Faceted (Diamond)",
         geo: "Dwuczłonowa przekątna powierzchnia TPMS typu Schwarz-D o ostrych kalenicach, dzieląca objętość na dwa rozłączne labirynty (50/50).",
         formula: `<code>C_k(k_x(x−y))·S_k(k_z z) + S_k(k_x(x+y))·C_k(k_z z) = 0</code>, normalizacja <code>‖(g_x, g_y, (1−0.55·g)g_z)‖</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L_xy=40/n; <code>α_z</code> = rozciągnięcie Z; <code>k</code> = ostrość fali trójkątnej; <code>gothic</code> = zwężenie kalenic w Z; <code>t</code> = grubość ścianki/wypełnienia.`
