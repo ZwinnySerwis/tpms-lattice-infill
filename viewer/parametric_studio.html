@@ -452,7 +452,7 @@
 <aside id="sidebar">
   <div class="aside-header">
     <h1>Parametryczne Studio 3D</h1>
-    <div class="subtitle">v1.0.0</div>
+    <div class="subtitle">v1.0.1</div>
   </div>
 
   <div>
@@ -1048,7 +1048,7 @@
         formula: `<code>C_k(k_y(y − A_x·S_k(k_x·x))) − γ·S_k(k_z·z) = 0</code>.`,
         params: `<code>Typ</code> = powłoka/szkielet; <code>Komórki XY</code> = L=40/n; <code>α_z</code> = rozciągnięcie fałd Z; <code>A_x</code> = amplituda zygzaka jodełki (% L); <code>γ</code> = sprzężenie sąsiednich fałd (0.90–1.05 spaja w 1 bryłę); <code>k</code> = ostrość fałd (sinus→trójkąt); <code>t</code> = grubość ścianki.`
       },
-      defaults: { mode: "sheet", cells: 2, az: 1.30, ax: 25.0, gam: 0.92, k: 0.85, thick: 1.6 },
+      defaults: { mode: "sheet", cells: 2, az: 1.30, ax: 25.0, gam: 0.98, k: 0.85, thick: 1.6 },
       controls: [
         { key: "mode", type: "toggle", label: "Typ struktury", opts: [["sheet","Sheet (powłoka)"],["skel","Skeletal (1 z 2 lab.)"]] },
         { key: "cells", type: "toggle", label: "Liczba komórek XY", opts: [[1,"1×1"],[2,"2×2"],[3,"3×3"]] },
