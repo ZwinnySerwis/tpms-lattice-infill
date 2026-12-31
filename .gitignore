@@ -29,3 +29,4 @@ output/fea/**/*.cvg
 output/fea/**/*.12d
 output/fea/**/*.npz
 output/fea/**/*.bin
+output/fea/*/

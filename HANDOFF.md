@@ -241,3 +241,55 @@ Walidacja i porównanie w 100% samonośnych, wysoce sprężystych i udaroodporny
 
 ### Paste prompt
 > Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-30 18:11) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: wyboru ścieżki symulacji FEA (A: instalacja Gmsh + CalculiX ccx vs B: lokalny solver komercyjny) i przeprowadzenia porównawczego testu jednoosiowego ściskania struktur Archimedesa, Miura-Ori, Chiral Woven, Schwarz-P/D i 3ATC pod kątem sprężystości i koncentracji naprężeń.
+
+
+---
+
+## 2026-12-31
+
+### For the next agent
+Read this file first — **only the latest dated section** is current. Older sections are history. Then skim the files in **Read next**. Do not re-litigate closed decisions. Continue from **Next**.
+
+### Goal
+Wykorzystanie gotowego, zwalidowanego modułu FEA (`Gmsh 4.15.2` + `CalculiX 2.24`) oraz pełnych wyników ściskania X/Y/Z dla wszystkich 13 struktur (`v1.1.0 · FEA`) do wyboru i dostrojenia 2–3 finalnych struktur (osobno pod **PETG FDM** i **metal SLM**), weryfikacji na wyrównanej gęstości względnej (lub `C3D10` dla faworytów giętnych) oraz wyeksportowania próbek testowych do druku.
+
+### Closed decisions
+- **Branch FEA:** cała praca nad FEA żyje na nowym branchu **`fea-calculix`** (nie zmergowany jeszcze do `master`; na `master` jest `v1.0.0`, na `fea-calculix` jest `v1.1.0 · FEA` wraz z poprawionym `miura_sheet gam = 0.98` z `v1.0.1`).
+- **Zainstalowane lokalne solvery (dodane do `PATH` użytkownika):**
+  - `Gmsh 4.15.2`: `C:\Users\Kleszcz\AppData\Local\Programs\gmsh\gmsh-4.15.2-Windows64\gmsh.exe`
+  - `CalculiX 2.24.0`: `C:\Users\Kleszcz\AppData\Local\Programs\calculix\CalculiX-2.24.0-win-x64\bin\ccx.exe`
+- **Twarde wnioski z integracji CalculiX na Windows (nie powtarzać pułapek!):**
+  - **Używaj wyłącznie jednowątkowego `ccx.exe` (równolegle po osiach X/Y/Z w osobnych katalogach `ax_x/ax_y/ax_z`)** — wielowątkowy `ccx_MT.exe` (MinGW OpenMP) ma wyścig wątków przy `NODE PRINT, TOTALS=ONLY` (`tri_p comp_z` rozjeżdżał się o `6.15%`, a `ccx.exe` daje `eq_err = 0.0` na wszystkich 39/39 symulacjach).
+  - **Windows MinGW `ccx` zapisuje w `.frd` 3-cyfrowe wykładniki bez separatora** (`-2.00000E+0014.00000E+001`) — używaj naszego zweryfikowanego parsera `src/fea/parse_frd.py` (wbudowany parser GemCAD błędnie czytał to jako `2.1e+19`).
+  - **Meshing wszystkich 13 struktur SDF:** konformalny mesher `src/fea/mesh_sdf_tet.py` (Clipped-Kuhn bezpośrednio z dokładnego pola `phi ≤ 0` z `viewer/parametric_studio.html`, zero błędów recovery STL, `0` ścianek niekonformalnych, `0` ujemnych Jakobianów). Dla B-Rep/prostych brył zostaje też `src/fea/mesh_gmsh.py`.
+- **Walidacja analityczna (pełna kostka PETG 40×40×40 mm, X/Y/Z @ 1%):** zaliczona 100% w `Gmsh (C3D10)` oraz `mesh_sdf_tet (C3D4 i C3D10)`: `E* = 2100.00 MPa`, `F = 33600.0 N`, `σ_vM = 21.00 MPa`, `eq_err = 0.0`.
+- **Nazewnictwo:** `Schwarz-D Faceted (Diamond)` (zmienione z `Diagonal`), wersjonowanie w nagłówku (`v1.1.0 · FEA`), `miura_sheet` domyślne `gam = 0.98`.
+
+### Done
+- Zbudowano kompletny moduł FEA `src/fea/`: `export_studio_field.mjs`, `export_studio_stl.mjs`, `mesh_sdf_tet.py`, `mesh_gmsh.py`, `parse_frd.py`, `run_calculix.py`, `validate_cube.py`, `run_all_fea.py`, `pack_viewer_fea.py`.
+- Uruchomiono **39/39 realnych symulacji CalculiX 2.24** (wszystkie 13 struktur × ściskanie X, Y, Z, PETG $E_s=2100\text{ MPa}, \nu=0.38, \sigma_y=48\text{ MPa}$, 1% odkształcenia, `eq_err = 0.0` wszędzie):
+  - **Top energia właściwa $U_{el}/\rho^*$ i równomierność:** `Fischer-Koch S` (`136.2 kJ/m³`, `2.54×`), `Schwarz-D` (`132.9`, `2.39×`), `Schwarz-P` (`131.1`, **`2.30×`**), `Gyroid` (`127.5`, `2.47×`), `Voronoi D1/D2` (`106.7`, `2.32×`).
+  - **Top miękkość i skok sprężysty $\varepsilon_y$ (kratownice giętne):** `Chiral Woven` (`E* = 0.6/0.5/4.7 MPa`, **`ε_y = 13.3/15.2/4.8%`**), `Biconical Archimedean Coil` (`E* = 2.3/2.2/15.2 MPa`, **`ε_y = 6.3/7.0/3.1%`**, w osi Z lepsza równomierność `3.09×` vs `4.05×` i wyższe `U_el/ρ*` `56.1` vs `48.1` niż `Chiral Woven`, i wyraźnie lepszy od `3ATC` `31.9 kJ/m³`).
+  - **Weryfikacja nowych powłok:** `Miura-Ori Cellular Sheet` bardzo solidny (`72.2 kJ/m³`, `2.9%` zwisów); `Tiled Archimedean Helicoid` ma fatalne spiętrzenia w Z (`σ_p99/σ_mean = 9.17×`, `σ_max = 84.8 MPa`, `U_el(Z) = 5.0 kJ/m³`).
+- Wygenerowano raport i wykresy: `docs/fea-benchmark-report.md`, `output/fea/benchmark_report.json`, `output/fea/fea_benchmark_charts.png`.
+- Spakowano wyniki 3D do `viewer/fea_results.js` (`7.45 MB`, 100% offline, 13×3 pola von Misesa + przemieszczenia) i zintegrowano w `viewer/parametric_studio.html` (`v1.1.0 · FEA`): tryb **`FEA`** (paleta Turbo, osie X/Y/Z, suwak deformacji `0×–15×`, cięcie warstwowe Z) oraz modal **`Ranking FEA`** z sortowaniem i kliknięciem wiersza przełączającym podgląd 3D.
+
+### Next
+- Przejrzeć z Michałem mapy 3D von Misesa i **Ranking FEA** w `viewer/parametric_studio.html` (`v1.1.0 · FEA`) oraz zdecydować:
+  1. Czy wypchnąć / zmergować `fea-calculix` do `master` (żeby `v1.1.0 · FEA` była też na GitHub Pages).
+  2. Które 2–4 struktury bierzemy do **głębszego porównania przy wyrównanej gęstości względnej** (np. `ρ* = 15%` lub `20%`) i z siatką kwadratową **`C3D10`** (wyeliminuje sztywnienie giętne `C3D4` na cienkich prętach typu `Chiral Woven` i `Archimedes Coil`).
+  3. Wygenerować finalne próbki `128³` STL / `B-Rep STEP` (z `Baseplate 4 mm` jeśli potrzeba) pod fizyczne testy zgniotu PETG (FDM) i metal SLM, oraz wykomentować tymczasowy `iwp` (`TEMP-CLIENT`) po zakończeniu testów klienta.
+
+### Read next
+- `docs/fea-benchmark-report.md` — pełny raport i tabele X/Y/Z wszystkich 13 struktur.
+- `output/fea/fea_benchmark_charts.png` — 3-panelowy wykres porównawczy FEA.
+- `viewer/parametric_studio.html` — studio 3D `v1.1.0 · FEA` (panel FEA von Mises + Ranking FEA).
+- `src/fea/run_all_fea.py` i `src/fea/run_calculix.py` — orkiestrator i solver FEA (łatwo odpalić ponowne przeliczenie dla nowych parametrów / wyrównanej gęstości / `C3D10`).
+
+### Git
+- Branch: `fea-calculix`
+- Last commit: `fb20c52 Add CalculiX/SDF FEA module, 13xXYZ benchmark results, and 3D von Mises viewer panel (v1.1.0)` (kolejny commit dopisuje ten wpis w `HANDOFF.md` i `.gitignore`)
+- Remote: pushed `https://github.com/ZwinnySerwis/tpms-lattice-infill` (branch `fea-calculix`; `master` bez zmian na `7a999d0`)
+
+### Paste prompt
+> Przeczytaj @HANDOFF.md — tylko najnowszy wpis (ostatni, z datą 2026-12-31) jest aktualny; starsze to historia. Potem otwórz pliki z sekcji Read next i krótko potwierdź, że rozumiesz stan. Nie powtarzaj zamkniętych decyzji. Zaczynamy od: przeglądu wyników FEA (X/Y/Z) i decyzji co do mergowania brancha fea-calculix na master, porównania wybranych faworytów przy wyrównanej gęstości (w C3D10) oraz przygotowania próbek do fizycznych testów druku PETG/SLM.
